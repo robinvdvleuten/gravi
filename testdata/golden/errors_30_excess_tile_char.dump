@@ -1,0 +1,5 @@
+W: ########### 1 Excessive char 'a' (file errors/30_excess_tile_char line 2!)
+W: ########### 1 Error) found in input! (file errors/30_excess_tile_char!)
+RUN 1 excess tile char 2 2 0 -
+T 1 C 2 2 0 - 0 0
+ERRORS 1

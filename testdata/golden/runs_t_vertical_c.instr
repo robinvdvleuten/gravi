@@ -1,0 +1,38 @@
+Instructions for track C vertical, board size 2x2
+At pos 52 2 x Height Tile large, Curve orientation ↓ (d)
+At pos 62 2 x Height Tile large, Curve orientation ↘ (c)
+At pos 23 2 x Pillar, Height Tile small, Curve orientation ↗ (b)
+At pos 63 2 x Pillar, Curve orientation ↘ (c)
+At pos 85 Switch  orientation ↖ (f)
+At pos 95 Curve orientation ↘ (c)
+At pos 76 Junction orientation ↓ (d)
+At pos 96 Junction orientation ↘ (c)
+At pos 17 2 x Pillar, Height Tile large, Height Tile small, Curve orientation ↙ (e)
+At pos 47 2 x Pillar, 2 x Height Tile large, Launch Pad orientation ↗ (b)
+At pos 67 Pillar, Tunnel Pillar orientation ↘ (c), Curve orientation ↖ (f)
+At pos a7 Curve orientation ↗ (b)
+At pos 68 Curve orientation ↙ (e)
+At pos 88 Magnetic Cannon orientation ↑ (a)
+At pos 98 Curve orientation ↑ (a)
+At pos 79 Curve orientation ↗ (b)
+At pos 2a Pillar, Tunnel Pillar orientation ↘ (c), Height Tile large, Height Tile small, Curve orientation ↓ (d)
+At pos 6a Curve orientation ↙ (e)
+At pos 4b Curve orientation ↙ (e)
+At pos 7b Landing orientation ↗ (b)
+At pos 4c Curve orientation ↖ (f)
+At pos 6c Curve orientation ↑ (a)
+From pillar 1 at pos 23 to pos 47 Wall 1 Long
+From pillar 1 at pos 63 to pos 47 Wall 2 Long
+From pillar 1 at pos 17 to pos 47 Wall 3 Medium
+From pillar 1 at pos 47 to pos 67 Wall 4 Small
+From pillar 1 at pos 2a to pos 47 Wall 5 Medium
+At pos 33 Balcony in wall 1 hole 3 orientation ↑ (a), Curve orientation ↓ (d)
+At pos 53 Balcony in wall 2 hole 2 orientation ↘ (c), 2 in 1 orientation ↙ (e)
+At pos 64 Balcony in wall 2 hole 13 orientation ↖ (f), Height Tile large, Curve orientation ↗ (b)
+At pos 25 Balcony in wall 1 hole 13 orientation ↓ (d), Height Tile large, Height Tile small, Curve orientation ↑ (a)
+At pos 45 Balcony in wall 2 hole 6 orientation ↘ (c), Catcher orientation ↓ (d)
+At pos 45 Balcony in wall 2 hole 11 orientation ↘ (c), Vortex orientation ↑ (a)
+At pos 65 Balcony in wall 2 hole 5 orientation ↖ (f), Curve orientation ↙ (e)
+At pos 65 Balcony in wall 2 hole 13 orientation ↖ (f), Height Tile large, Curve orientation ↑ (a)
+At pos 85 Switch  orientation ↖ (f)
+DIE: lever580: ID already exists in document

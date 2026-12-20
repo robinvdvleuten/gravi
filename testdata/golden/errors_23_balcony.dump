@@ -1,0 +1,4 @@
+W: ########### Wall for balcony not yet seen so far (file errors/23_balcony line 2!)
+W: ########### 1 Error) found in input! (file errors/23_balcony!)
+RUN 1 balcony 0 0 0 -
+ERRORS 1

@@ -1,0 +1,5 @@
+W: ########### Unexpected data for Transparent Level: Ca sa (file errors/36_unexpected_data line 2!)
+W: Only  height elements for plane 1 seen
+W: ########### 1 Error) found in input! (file errors/36_unexpected_data!)
+RUN 1 unexpected data 0 0 0 -
+ERRORS 1

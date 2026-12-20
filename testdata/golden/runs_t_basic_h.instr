@@ -1,0 +1,59 @@
+Instructions for track H, board size 2x2
+At pos 53 6 x Height Tile large, Height Tile small
+At pos 74 Curve orientation ↑ (a)
+At pos 25 6 x Height Tile large, Height Tile small
+At pos 75 Magnetic Cannon orientation ↗ (b)
+At pos 37 3 x Height Tile large
+At pos 98 Curve orientation ↗ (b)
+At pos 49 Height Tile small, Catcher orientation ↘ (c)
+At pos 69 3 x Height Tile large
+At pos 99 Switch  orientation ↑ (a)
+At pos 9a Landing orientation ↗ (b)
+At pos 3b 3 x Height Tile large
+At pos 5b Curve orientation ↖ (f)
+At pos 9b Curve orientation ↑ (a)
+From pos 74 (Curve) to pos 98 (Curve) Rail Long direction ↘ (c)
+From pos 49 (Catcher) to pos 5b (Curve) Rail Short direction ↘ (c)
+From pos 5b (Curve) to pos 9b (Curve) Rail Long direction ↓ (d)
+
+Place transparent Level 1 with center at pos 49
+At pos 47 Height Tile small, Catcher orientation ↘ (c)
+At pos 57 3 x Height Tile large
+At pos 58 Curve orientation ↙ (e)
+At pos 29 4 x Height Tile large, Height Tile small, Curve orientation ↙ (e)
+At pos 39 Curve orientation ↗ (b)
+At pos 49 Freefall (Drop) orientation ↑ (a)
+At pos 59 Switch  orientation ↖ (f)
+At pos 69 3 in 1 orientation ↓ (d)
+At pos 3a Curve orientation ↖ (f)
+At pos 4a Curve orientation ↑ (a)
+At pos 3b 3 x Height Tile large, Curve orientation ↖ (f)
+At pos 5b Height Tile large, Curve orientation ↑ (a)
+From pos 75 (Magnetic Cannon) to pos 58 (Curve) Rail Medium direction ↗ (b)
+From pos 47 (Catcher) to pos 59 (Switch) Rail Short direction ↘ (c)
+From pos 29 (Curve) to pos 3b (Curve) Rail Short direction ↘ (c)
+From pos 69 (3 in 1) to pos 99 (Switch) Rail Medium direction ↓ (d)
+From pos 69 (3 in 1) to pos 5b (Curve) Rail Short direction ↗ (b)
+From pos 3b (Curve) to pos 5b (Curve) Rail Short direction ↓ (d)
+
+Place transparent Level 2 with center at pos 45
+At pos 43 Height Tile large, Curve orientation ↗ (b)
+At pos 53 Height Tile large, Curve orientation ↘ (c)
+At pos 34 2 x Height Tile large, Height Tile small, Curve orientation ↑ (a)
+At pos 45 2 x Height Tile large, Height Tile small, Launch Pad orientation ↗ (b)
+At pos 65 Height Tile large, Height Tile small, Curve orientation ↙ (e)
+At pos 26 Curve orientation ↙ (e)
+At pos 56 Curve orientation ↗ (b)
+At pos 37 Curve orientation ↖ (f)
+At pos 47 Vortex orientation ↑ (a)
+At pos 57 Curve orientation ↑ (a)
+From pos 43 (Curve) to pos 56 (Curve) Rail Medium direction ↘ (c)
+From pos 53 (Curve) to pos 65 (Curve) Rail Short direction ↘ (c)
+From pos 34 (Curve) to pos 26 (Curve) Rail Short direction ↗ (b)
+From pos 45 (Launch Pad) to pos 65 (Curve) Rail Short direction ↓ (d)
+From pos 45 (Launch Pad) to pos 29 (Curve) Rail Long direction ↗ (b)
+
+At pos 75 (Magnetic Cannon) 2 x red Ball orientation ↗ (b)
+At pos 99 (Switch) Switch state -
+At pos 59 (Switch) Switch state -
+At pos 45 (Launch Pad) 1 x red Ball orientation ↗ (b), green Ball orientation ↓ (d), blue Ball orientation ↖ (f)

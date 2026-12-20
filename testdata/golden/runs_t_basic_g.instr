@@ -1,0 +1,44 @@
+Instructions for track G, board size 2x2
+At pos 51 6 x Height Tile large
+At pos 62 6 x Height Tile large
+At pos 53 3 x Height Tile large, Catcher orientation ↘ (c)
+At pos 34 6 x Height Tile large
+At pos 55 6 x Height Tile large
+At pos 65 2 x Height Tile large, Height Tile small, Switch orientation ↖ (f)
+At pos 95 Height Tile large, Height Tile small, Curve orientation ↘ (c)
+At pos 96 Height Tile large, Height Tile small, Curve orientation ↗ (b)
+At pos 57 Height Tile large, Curve orientation ↙ (e)
+At pos 28 Curve orientation ↗ (b)
+At pos 58 Height Tile large, Junction orientation ↖ (f)
+At pos 88 Height Tile large, Curve orientation ↑ (a)
+At pos 69 Height Tile large, Curve orientation ↖ (f)
+At pos 89 Height Tile small, Curve orientation ↘ (c)
+At pos 3a Landing orientation ↗ (b)
+At pos 4a Curve orientation ↘ (c)
+At pos 8a Height Tile small, Curve orientation ↗ (b)
+At pos 5b Curve orientation ↖ (f)
+At pos 8b Height Tile small, Curve orientation ↑ (a)
+From pos 53 (Catcher) to pos 65 (Switch) Rail Short direction ↘ (c)
+From pos 65 (Switch) to pos 95 (Curve) Rail Medium direction ↓ (d)
+From pos 65 (Switch) to pos 57 (Curve) Rail Short direction ↗ (b)
+From pos 96 (Curve) to pos 88 (Curve) Rail Short direction ↗ (b)
+From pos 28 (Curve) to pos 58 (Junction) Rail Medium direction ↓ (d)
+From pos 28 (Curve) to pos 3a (Landing) Rail Short direction ↘ (c)
+From pos 58 (Junction) to pos 88 (Curve) Rail Medium direction ↓ (d)
+From pos 69 (Curve) to pos 89 (Curve) Rail Short direction ↓ (d)
+From pos 5b (Curve) to pos 8b (Curve) Rail Medium direction ↓ (d)
+
+Place transparent Level 1 with center at pos 53
+At pos 51 Height Tile large, Curve orientation ↑ (a)
+At pos 52 Height Tile large, Launch Pad orientation ↗ (b)
+At pos 62 Height Tile large, Curve orientation ↘ (c)
+At pos 53 Vortex orientation ↘ (c)
+At pos 73 Height Tile large, Curve orientation ↗ (b)
+At pos 34 Curve orientation ↘ (c)
+At pos 44 2 in 1 orientation ↙ (e)
+At pos 55 Curve orientation ↖ (f)
+At pos 65 Curve orientation ↑ (a)
+From pos 51 (Curve) to pos 34 (Curve) Rail Medium direction ↗ (b)
+From pos 73 (Curve) to pos 65 (Curve) Rail Short direction ↗ (b)
+
+At pos 52 (Launch Pad) 1 x red Ball orientation ↗ (b), green Ball orientation ↓ (d), blue Ball orientation ↖ (f)

@@ -1,0 +1,11 @@
+W: ########### 5 rail data seen, 4 is maximum for tile C (file errors/44_max_3_rails line 2!)
+W: ########### No connection to a tile from C at pos 44 orientation a and rail sd (file errors/44_max_3_rails line 2!)
+W: ########### No connection to a tile from C at pos 44 orientation a and rail se (file errors/44_max_3_rails line 2!)
+W: ########### No connection to a tile from C at pos 44 orientation a and rail sf (file errors/44_max_3_rails line 2!)
+W: ########### No connection between tile C at pos 44 orientation a and rail sd (file errors/44_max_3_rails line 2!)
+W: ########### No connection to a tile from C at pos 44 orientation a and rail sa (file errors/44_max_3_rails line 2!)
+W: ########### No connection to a tile from C at pos 44 orientation a and rail sb (file errors/44_max_3_rails line 2!)
+W: ########### 7 Errors found in input! (file errors/44_max_3_rails!)
+RUN 1 max 3 rails 4 4 0 -
+T 1 C 4 4 0 - 0 0
+ERRORS 7

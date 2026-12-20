@@ -1,0 +1,5 @@
+W: ########### Wrong level number 'a' becomes level 0 (file errors/14_wrong_level line 2!)
+W: ########### Position unknown for level 0 (file errors/14_wrong_level line 2!)
+W: ########### 2 Errors found in input! (file errors/14_wrong_level!)
+RUN 1 wrong level 0 0 0 -
+ERRORS 2

@@ -1,0 +1,43 @@
+Instructions for track F, board size 2x2
+# works even better with Vortex instead of Freefall (Level 1 position 64)
+# 64 Va
+
+At pos 52 6 x Height Tile large
+At pos 72 Height Tile large, Height Tile small, Curve orientation ↓ (d)
+At pos 82 Height Tile large, Height Tile small, Curve orientation ↘ (c)
+At pos 24 6 x Height Tile large
+At pos 34 Height Tile large, Height Tile small, Curve orientation ↓ (d)
+At pos 64 2 x Height Tile large, Splash orientation ↑ (a)
+At pos 94 Height Tile large, Curve orientation ↗ (b)
+At pos 35 Height Tile large, Height Tile small, Curve orientation ↙ (e)
+At pos 36 Height Tile large, Height Tile small, Junction orientation ↘ (c)
+At pos 56 6 x Height Tile large
+At pos 76 Height Tile large, Height Tile small, Curve orientation ↗ (b)
+At pos 97 Curve orientation ↑ (a)
+At pos 68 Curve orientation ↙ (e)
+At pos 78 Curve orientation ↘ (c)
+At pos 88 Curve orientation ↑ (a)
+At pos 98 Curve orientation ↗ (b)
+At pos 79 Curve orientation ↖ (f)
+At pos 89 Curve orientation ↑ (a)
+At pos 99 Junction orientation ↗ (b)
+At pos 5a Height Tile large, Curve orientation ↖ (f)
+At pos 8a Landing orientation ↑ (a)
+At pos 9a Curve orientation ↗ (b)
+At pos 9b Curve orientation ↓ (d)
+From pos 72 (Curve) to pos 64 (Splash) Rail Short direction ↗ (b)
+From pos 82 (Curve) to pos 94 (Curve) Rail Short direction ↘ (c)
+From pos 34 (Curve) to pos 64 (Splash) Rail Medium direction ↓ (d)
+From pos 64 (Splash) to pos 76 (Curve) Rail Short direction ↘ (c)
+From pos 94 (Curve) to pos 78 (Curve) Rail Long direction ↗ (b)
+From pos 36 (Junction) to pos 5a (Curve) Rail Long direction ↘ (c)
+From pos 76 (Curve) to pos 68 (Curve) Rail Short direction ↗ (b)
+From pos 5a (Curve) to pos 8a (Landing) Rail Medium direction ↓ (d)
+
+Place transparent Level 1 with center at pos 44
+At pos 34 Launch Pad orientation ↗ (b)
+At pos 64 Freefall (Drop) orientation ↑ (a)
+From pos 34 (Launch Pad) to pos 64 (Freefall (Drop)) Rail Medium direction ↓ (d)
+
+At pos 64 (Splash) 1 x red Ball orientation ↑ (a), green Ball orientation ↘ (c), blue Ball orientation ↙ (e)
+At pos 34 (Launch Pad) 1 x red Ball orientation ↗ (b), green Ball orientation ↓ (d), blue Ball orientation ↖ (f)

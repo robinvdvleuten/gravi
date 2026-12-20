@@ -1,0 +1,7 @@
+W: ########### Already a tile at end point of Finish Line (file errors/03_tile_at_finish_line line 2!)
+W: ########### 1 Error) found in input! (file errors/03_tile_at_finish_line!)
+RUN 1 tile at finish line 2 1 0 -
+T 1 C 1 1 0 - 4 0
+T 2 C 2 1 0 - 4 0
+R 1 - e 2 -
+ERRORS 1

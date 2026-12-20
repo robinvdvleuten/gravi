@@ -1,0 +1,6 @@
+W: ########### marble on tile A cannot be in position b or too many marbles (file errors/47_marble line 2!)
+W: ########### 1 Error) found in input! (file errors/47_marble!)
+RUN 1 marble 3 3 0 1
+T 1 A 3 3 0 - 0 0
+M 1 1 R
+ERRORS 1

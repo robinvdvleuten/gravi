@@ -1,0 +1,42 @@
+Instructions for track E, board size 2x2
+At pos 32 2 x Height Tile large, Curve orientation ↓ (d)
+At pos 72 Curve orientation ↘ (c)
+At pos 43 Height Tile large, Curve orientation ↓ (d)
+At pos 53 Height Tile large, Curve orientation ↘ (c)
+At pos 83 Curve orientation ↗ (b)
+At pos 24 3 x Height Tile large, Curve orientation ↙ (e)
+At pos 34 Height Tile large, Curve orientation ↙ (e)
+At pos 74 Magnetic Cannon orientation ↗ (b)
+At pos 47 3 x Height Tile large
+At pos 77 Curve orientation ↖ (f)
+At pos 87 Curve orientation ↘ (c)
+At pos 79 3 x Height Tile large
+At pos 6a Height Tile small, Catcher orientation ↓ (d)
+At pos 9a 3 in 1 orientation ↘ (c)
+At pos 4b 3 x Height Tile large
+At pos ab Finish Line orientation ↘ (c)
+From pos 32 (Curve) to pos 72 (Curve) Rail Long direction ↓ (d)
+From pos 32 (Curve) to pos 24 (Curve) Rail Short direction ↗ (b)
+From pos 53 (Curve) to pos 77 (Curve) Rail Long direction ↘ (c)
+From pos 87 (Curve) to pos 9a (3 in 1) Rail Medium direction ↘ (c)
+From pos 6a (Catcher) to pos 9a (3 in 1) Rail Medium direction ↓ (d)
+
+Place transparent Level 1 with center at pos 59
+At pos 57 Curve orientation ↖ (f)
+At pos 67 Curve orientation ↑ (a)
+At pos 48 Height Tile large, Launch Pad orientation ↗ (b)
+At pos 68 Curve orientation ↘ (c)
+At pos 79 Curve orientation ↗ (b)
+At pos 3a Curve orientation ↙ (e)
+At pos 6a Vortex orientation ↗ (b)
+At pos 4b Curve orientation ↖ (f)
+At pos 6b Curve orientation ↑ (a)
+From pos 24 (Curve) to pos 48 (Launch Pad) Rail Long direction ↘ (c)
+From pos 34 (Curve) to pos 57 (Curve) Rail Medium direction ↘ (c)
+From pos 74 (Magnetic Cannon) to pos 67 (Curve) Rail Medium direction ↗ (b)
+From pos 48 (Launch Pad) to pos 68 (Curve) Rail Short direction ↓ (d)
+From pos 48 (Launch Pad) to pos 3a (Curve) Rail Short direction ↗ (b)
+From pos 4b (Curve) to pos 6b (Curve) Rail Short direction ↓ (d)
+
+At pos 74 (Magnetic Cannon) 2 x red Ball orientation ↗ (b)
+At pos 48 (Launch Pad) 1 x blue Ball orientation ↖ (f), red Ball orientation ↗ (b), green Ball orientation ↓ (d)

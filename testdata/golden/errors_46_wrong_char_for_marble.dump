@@ -1,0 +1,5 @@
+W: ########### Illegal color char F in oFa for marble on tile A (file errors/46_wrong_char_for_marble line 2!)
+W: ########### 1 Error) found in input! (file errors/46_wrong_char_for_marble!)
+RUN 1 wrong char for marble 3 3 0 -
+T 1 A 3 3 0 - 0 0
+ERRORS 1

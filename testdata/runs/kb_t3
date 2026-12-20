@@ -1,0 +1,42 @@
+Name De Wolkenkrabber
+Date Dec 20, 2026
+Author Claude voor Robin
+Source alleen GraviTrax Starter Set
+Level 0
+47 3  # pijler verdieping 1
+61 2Cb ld
+75 3  # pijler verdieping 1
+79 3  # pijler verdieping 1
+85 1Mf lf oSf oSf
+86 1S-b
+87 1Ge
+93 1Ce sc
+96 1Za
+a1 1Cf sb
+a5 1Cb
+Level 1
+67 ^
+55 3  # pijler verdieping 2, staat op verdieping 1
+56 1Cd
+57 1+Ge
+59 3  # pijler verdieping 2, staat op verdieping 1
+66 +Cc
+67 3  # pijler verdieping 2, staat op verdieping 1
+68 1Ce
+77 +Yd
+78 2Cf
+79 1+Cd
+87 Da
+Level 2
+47 ^
+27 1Cb sc
+36 1Cd
+37 1+Aa  # start bovenin de toren
+38 1Cf
+39 +Cf
+46 +Xa
+48 +Xa
+49 +Ca
+56 +Cf
+57 Vb
+58 Xa sd

@@ -1,0 +1,4 @@
+W: ########### First position of double balcony not seen so far (file errors/20_double_balcony line 2!)
+W: ########### 1 Error) found in input! (file errors/20_double_balcony!)
+RUN 1 double balcony 0 0 0 -
+ERRORS 1

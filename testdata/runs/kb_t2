@@ -1,0 +1,48 @@
+Name Rails Rally
+Date Dec 20, 2026
+Author Claude voor Robin
+Source alleen GraviTrax Starter Set
+Level 0
+21 4  # pijler verdieping 2
+25 4  # pijler verdieping 2
+28 2Ce mc
+43 2+Gc  # vangt de vortex-knikkers
+44 2S-f md  # 1e knikker naar kanon, 2e naar links
+45 2Mb mb oSb oSb
+47 2  # pijler verdieping 1
+4b 1+Cf ld
+53 4  # pijler verdieping 2
+57 +Gd sd  # vangt de vrije val
+74 1+Ca se
+75 2  # pijler verdieping 1
+76 Ce
+77 Xa
+78 Ce
+79 2  # pijler verdieping 1
+81 1Cb sd
+82 1Cb
+85 +Xb
+87 Wd
+8a +Cb sf
+8b 1Ca
+97 Za
+a1 1Cf lb
+Level 1
+67 ^
+46 Cb
+57 Df
+69 1Cd me
+76 +Cf ma
+Level 2
+33 ^
+13 1Cb sc
+25 1Cf
+32 +Cb
+33 1+Aa sa sc se  # start: 3 knikkers via 3 korte rails
+34 +Cd
+35 +Ca
+41 1Ca
+42 +Ce
+43 Vc
+44 Ce
+45 1Xc lc

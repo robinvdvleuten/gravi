@@ -1,0 +1,7 @@
+W: ########### Tile 'O' needs no height data (file errors/29_open_basket line 2!)
+W: ########### Tile 'O' needs no orientation (file errors/29_open_basket line 2!)
+W: ########### 2 Errors found in input! (file errors/29_open_basket!)
+RUN 1 open basket 2 2 0 -
+T 1 3 2 2 6 - - 0
+T 2 O 2 2 6 - 0 0
+ERRORS 2

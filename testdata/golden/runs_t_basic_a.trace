@@ -1,0 +1,8 @@
+0: start marble at xy=3,4 t=1 red (↘)
+0: start marble at 1
+0: to C xyz=5 5 6 dir 2
+0: to C xyz=5 8 6 dir 3
+0: to C xyz=9 6 0 dir 1
+0: to C xyz=10 6 0 dir 2
+0: to Z xyz=10 7 0 dir 3
+0: marble path finished or paused

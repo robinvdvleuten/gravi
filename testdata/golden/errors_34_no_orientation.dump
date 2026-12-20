@@ -1,0 +1,5 @@
+W: ########### Tile 'O' needs no orientation (file errors/34_no_orientation line 2!)
+W: ########### 1 Error) found in input! (file errors/34_no_orientation!)
+RUN 1 no orientation 2 2 0 -
+T 1 O 2 2 0 - 0 0
+ERRORS 1

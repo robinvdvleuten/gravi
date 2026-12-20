@@ -1,0 +1,30 @@
+Instructions for track C, board size 2x2
+# Modified: Cannon too strong, position 44 modified
+# 44 Cd 46 73
+# Alternate run works more reliably
+# 72 2Ca 48
+# 53 4Cd 37 73
+# 73 2Ca
+# 93 Zb
+# 84 Cd
+# 37 Me
+# 28 Ce a3
+# 3a 1Cf
+# 4a 1Aa
+
+At pos 73 Height Tile large, Curve orientation ↑ (a)
+At pos 44 3 x Height Tile large, Curve orientation ↓ (d)
+At pos 64 Height Tile large, Curve orientation ↑ (a)
+At pos 84 Landing orientation ↗ (b)
+At pos 85 Curve orientation ↓ (d)
+At pos 37 Magnetic Cannon orientation ↙ (e)
+At pos 28 Curve orientation ↙ (e)
+At pos 3a 2 x Height Tile large, Curve orientation ↖ (f)
+At pos 4a 2 x Height Tile large, Launch Pad orientation ↘ (c)
+From pos 73 (Curve) to pos 85 (Curve) Rail Short direction ↘ (c)
+From pos 44 (Curve) to pos 64 (Curve) Rail Short direction ↓ (d)
+From pos 44 (Curve) to pos 37 (Magnetic Cannon) Rail Medium direction ↗ (b)
+From pos 28 (Curve) to pos 3a (Curve) Rail Short direction ↘ (c)
+
+At pos 37 (Magnetic Cannon) 1 x silver Ball orientation ↙ (e), green Ball orientation ↙ (e)
+At pos 4a (Launch Pad) 1 x red Ball orientation ↘ (c), green Ball orientation ↙ (e), blue Ball orientation ↑ (a)

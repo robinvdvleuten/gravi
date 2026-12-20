@@ -1,0 +1,49 @@
+Instructions for De Wolkenkrabber, board size 2x2
+# pijler verdieping 1
+At pos 61 2 x Height Tile large, Curve orientation ↗ (b)
+At pos a1 Height Tile large, Curve orientation ↖ (f)
+At pos 93 Height Tile large, Curve orientation ↙ (e)
+At pos 75 3 x Height Tile large
+At pos 85 Height Tile large, Magnetic Cannon orientation ↖ (f)
+At pos a5 Height Tile large, Curve orientation ↗ (b)
+At pos 86 Height Tile large, Switch  orientation ↗ (b)
+At pos 96 Height Tile large, Landing orientation ↑ (a)
+At pos 47 3 x Height Tile large
+At pos 87 Height Tile large, Catcher orientation ↙ (e)
+At pos 79 3 x Height Tile large
+From pos 61 (Curve) to pos a1 (Curve) Rail Long direction ↓ (d)
+From pos a1 (Curve) to pos 93 (Curve) Rail Short direction ↗ (b)
+From pos 93 (Curve) to pos a5 (Curve) Rail Short direction ↘ (c)
+From pos 85 (Magnetic Cannon) to pos 61 (Curve) Rail Long direction ↖ (f)
+
+Place transparent Level 1 with center at pos 67
+At pos 55 3 x Height Tile large
+At pos 56 Height Tile large, Curve orientation ↓ (d)
+At pos 66 Height Tile small, Curve orientation ↘ (c)
+At pos 57 Height Tile large, Height Tile small, Catcher orientation ↙ (e)
+At pos 67 3 x Height Tile large
+At pos 77 Height Tile small, 2 in 1 orientation ↓ (d)
+At pos 87 Freefall (Drop) orientation ↑ (a)
+At pos 68 Height Tile large, Curve orientation ↙ (e)
+At pos 78 2 x Height Tile large, Curve orientation ↖ (f)
+At pos 59 3 x Height Tile large
+At pos 79 Height Tile large, Height Tile small, Curve orientation ↓ (d)
+
+Place transparent Level 2 with center at pos 47
+At pos 36 Height Tile large, Curve orientation ↓ (d)
+At pos 46 Height Tile small, Junction orientation ↑ (a)
+At pos 56 Height Tile small, Curve orientation ↖ (f)
+At pos 27 Height Tile large, Curve orientation ↗ (b)
+At pos 37 Height Tile large, Height Tile small, Launch Pad orientation ↑ (a)
+At pos 57 Vortex orientation ↗ (b)
+At pos 38 Height Tile large, Curve orientation ↖ (f)
+At pos 48 Height Tile small, Junction orientation ↑ (a)
+At pos 58 Junction orientation ↑ (a)
+At pos 39 Height Tile small, Curve orientation ↖ (f)
+At pos 49 Height Tile small, Curve orientation ↑ (a)
+From pos 27 (Curve) to pos 39 (Curve) Rail Short direction ↘ (c)
+From pos 58 (Junction) to pos 78 (Curve) Rail Short direction ↓ (d)
+
+At pos 85 (Magnetic Cannon) 2 x silver Ball orientation ↖ (f)
+At pos 86 (Switch) Switch state -
+At pos 37 (Launch Pad) 1 x red Ball orientation ↑ (a), green Ball orientation ↘ (c), blue Ball orientation ↙ (e)

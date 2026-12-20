@@ -1,0 +1,6 @@
+W: ########### Wrong orientation char 'x' (file errors/31_wrong_orientation line 2!)
+W: ########### Missing tile orientation for 'C' (file errors/31_wrong_orientation line 2!)
+W: ########### 2 Errors found in input! (file errors/31_wrong_orientation!)
+RUN 1 wrong orientation 2 2 0 -
+T 1 C 2 2 0 - 0 0
+ERRORS 2

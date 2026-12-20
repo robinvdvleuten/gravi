@@ -1,0 +1,6 @@
+W: ########### 1 Excessive char 'd' (file errors/42_excess_rail_char line 2!)
+W: ########### No connection to a tile from C at pos 33 orientation a and rail sd (file errors/42_excess_rail_char line 2!)
+W: ########### 2 Errors found in input! (file errors/42_excess_rail_char!)
+RUN 1 excess rail char 3 3 0 -
+T 1 C 3 3 0 - 0 0
+ERRORS 2

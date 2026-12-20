@@ -1,0 +1,45 @@
+0: start marble at xy=5,7 t=1 red (↗)
+0: start marble at 1
+0: to C xyz=6 5 38 dir 1
+0: to W xyz=8 4 31 dir 1
+0: to C xyz=8 3 31 dir 0
+0: to V xyz=6 2 26 dir 5
+0: to G xyz=6 2 18 dir M
+0: to C xyz=9 4 15 dir 2
+0: to C xyz=9 6 8 dir 3
+0: to S xyz=6 7 3 dir 4
+0: to C xyz=4 6 2 dir 5
+0: to Y xyz=6 5 0 dir 1
+0: to C xyz=7 6 0 dir 2
+0: to C xyz=7 7 0 dir 3
+0: to C xyz=8 7 0 dir 2
+0: to X xyz=9 7 0 dir 1
+0: to Z xyz=10 6 0 dir 1
+0: marble path finished or paused
+1: start marble at xy=5,7 t=1 green (↓)
+1: start marble at 1
+1: to D xyz=5 8 44 dir 3
+1: to G xyz=5 8 35 dir M
+1: to C xyz=1 6 33 dir 5
+1: to C xyz=4 4 31 dir 1
+1: to C xyz=8 6 31 dir 2
+1: to W xyz=8 4 31 dir 0
+1: to C xyz=8 3 31 dir 0
+1: to V xyz=6 2 26 dir 5
+1: to G xyz=6 2 18 dir M
+1: to C xyz=9 4 15 dir 2
+1: to C xyz=9 6 8 dir 3
+1: to S xyz=6 7 3 dir 4
+1: to C xyz=6 9 1 dir 3
+1: to C xyz=7 10 1 dir 2
+1: to C xyz=10 8 0 dir 1
+1: to C xyz=10 7 0 dir 0
+1: to X xyz=11 7 0 dir 1
+1: to C xyz=12 6 0 dir 1
+1: to C xyz=12 5 0 dir 0
+1: to M xyz=11 5 0 dir 5
+1: marble path finished or paused
+2: STOP A 6 4
+2: start marble at xy=5,7 t=1 blue (↖)
+2: no connection xyz=4 6 44 dir 5
+2: marble path finished or paused

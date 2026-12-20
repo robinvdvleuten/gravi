@@ -1,0 +1,5 @@
+W: ########### Wrong rail data 'yy' (file errors/43_wrong_rail_data line 2!)
+W: ########### 1 Error) found in input! (file errors/43_wrong_rail_data!)
+RUN 1 wrong rail data 3 3 0 -
+T 1 C 3 3 0 - 0 0
+ERRORS 1

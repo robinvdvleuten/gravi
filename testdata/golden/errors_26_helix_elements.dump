@@ -1,0 +1,5 @@
+W: ########### Helix must have at least 2 elements (file errors/26_helix_elements line 2!)
+W: ########### 1 Error) found in input! (file errors/26_helix_elements!)
+RUN 1 helix elements 2 2 0 -
+T 1 xH 2 2 0 1 0 0
+ERRORS 1

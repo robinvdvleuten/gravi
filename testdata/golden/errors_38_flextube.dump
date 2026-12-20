@@ -1,0 +1,6 @@
+W: ########### Flextube needs two directions (file errors/38_flextube line 2!)
+W: ########### No connection to a tile from C at pos 22 orientation a and rail xtd (file errors/38_flextube line 2!)
+W: ########### 2 Errors found in input! (file errors/38_flextube!)
+RUN 1 flextube 2 2 0 -
+T 1 C 2 2 0 - 0 0
+ERRORS 2

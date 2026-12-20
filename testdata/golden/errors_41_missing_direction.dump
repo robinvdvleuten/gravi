@@ -1,0 +1,5 @@
+W: ########### Missing rail direction for 's' (file errors/41_missing_direction line 2!)
+W: ########### 1 Error) found in input! (file errors/41_missing_direction!)
+RUN 1 missing direction 2 2 0 -
+T 1 C 2 2 0 - 0 0
+ERRORS 1

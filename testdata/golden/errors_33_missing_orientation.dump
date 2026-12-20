@@ -1,0 +1,5 @@
+W: ########### Missing tile orientation for 'C' (file errors/33_missing_orientation line 2!)
+W: ########### 1 Error) found in input! (file errors/33_missing_orientation!)
+RUN 1 missing orientation 2 2 0 -
+T 1 C 2 2 0 - 0 0
+ERRORS 1

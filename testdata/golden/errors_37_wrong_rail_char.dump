@@ -1,0 +1,6 @@
+W: ########### Wrong rail char 'L' (file errors/37_wrong_rail_char line 2!)
+W: ########### 1 Excessive char 'a' (file errors/37_wrong_rail_char line 2!)
+W: ########### 2 Errors found in input! (file errors/37_wrong_rail_char!)
+RUN 1 wrong rail char 2 2 0 -
+T 1 C 2 2 0 - 0 0
+ERRORS 2

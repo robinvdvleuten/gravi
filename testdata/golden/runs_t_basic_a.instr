@@ -1,0 +1,12 @@
+Instructions for track A, board size 2x2
+At pos 43 5 x Height Tile large, Launch Pad orientation ↘ (c)
+At pos 55 3 x Height Tile large, Curve orientation ↖ (f)
+At pos 85 3 x Height Tile large, Curve orientation ↖ (f)
+At pos 69 Curve orientation ↙ (e)
+At pos 6a Curve orientation ↖ (f)
+At pos 7a Landing orientation ↑ (a)
+From pos 43 (Launch Pad) to pos 55 (Curve) Rail Short direction ↘ (c)
+From pos 55 (Curve) to pos 85 (Curve) Rail Medium direction ↓ (d)
+From pos 85 (Curve) to pos 69 (Curve) Rail Long direction ↗ (b)
+
+At pos 43 (Launch Pad) 1 x red Ball orientation ↘ (c)

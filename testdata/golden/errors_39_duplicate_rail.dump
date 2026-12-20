@@ -1,0 +1,9 @@
+W: ########### Rail sd: another rail in same direction already seen (file errors/39_duplicate_rail line 2!)
+W: ########### No connection between tile C at pos 42 orientation a and rail sd (file errors/39_duplicate_rail line 2!)
+W: ########### No connection to a tile from C at pos 42 orientation a and rail sa (file errors/39_duplicate_rail line 2!)
+W: ########### No connection between tile C at pos 42 orientation a and rail sd (file errors/39_duplicate_rail line 2!)
+W: ########### No connection to a tile from C at pos 42 orientation a and rail sa (file errors/39_duplicate_rail line 2!)
+W: ########### 5 Errors found in input! (file errors/39_duplicate_rail!)
+RUN 1 duplicate rail 2 4 0 -
+T 1 C 2 4 0 - 0 0
+ERRORS 5

@@ -1,0 +1,44 @@
+Instructions for De Kettingreactie, board size 2x2
+# pijler verdieping 2
+At pos 41 4 x Height Tile large
+At pos 13 4 x Height Tile large
+At pos 43 2 x Height Tile large, Height Tile small, Catcher orientation ↗ (b)
+At pos 24 Height Tile large, Height Tile small, Curve orientation ↓ (d)
+At pos 34 2 x Height Tile large, Curve orientation ↑ (a)
+At pos 74 Curve orientation ↓ (d)
+At pos 84 Landing orientation ↑ (a)
+At pos 15 Height Tile large, Curve orientation ↗ (b)
+At pos 25 Height Tile large, Height Tile small, Curve orientation ↑ (a)
+At pos 45 4 x Height Tile large
+At pos 55 Height Tile large
+At pos 65 Splash orientation ↓ (d)
+At pos 75 Curve orientation ↑ (a)
+At pos 16 Height Tile large, Curve orientation ↖ (f)
+At pos 26 Height Tile large, Magnetic Cannon orientation ↓ (d)
+At pos 87 Height Tile large
+At pos 59 Height Tile large
+
+Place transparent Level 1 with center at pos 67
+At pos 65 Freefall (Drop) orientation ↘ (c)
+At pos 46 Height Tile large, Curve orientation ↘ (c)
+At pos 66 Curve orientation ↖ (f)
+At pos 76 Curve orientation ↖ (f)
+At pos 57 Height Tile large, Curve orientation ↗ (b)
+At pos 67 Height Tile small, Curve orientation ↓ (d)
+At pos 77 Curve orientation ↑ (a)
+At pos 48 Height Tile small, Curve orientation ↘ (c)
+At pos 58 Height Tile small, Curve orientation ↑ (a)
+From pos 26 (Magnetic Cannon) to pos 46 (Curve) Rail Short direction ↓ (d)
+
+Place transparent Level 2 with center at pos 33
+At pos 23 2 x Height Tile large, Launch Pad orientation ↓ (d)
+At pos 33 2 x Height Tile large, Curve orientation ↘ (c)
+At pos 43 Vortex orientation ↘ (c)
+At pos 34 Height Tile large, Height Tile small, Curve orientation ↗ (b)
+At pos 44 Height Tile small, Curve orientation ↗ (b)
+At pos 35 Height Tile large, Curve orientation ↘ (c)
+At pos 45 Height Tile small, Curve orientation ↑ (a)
+
+At pos 65 (Splash) 1 x blue Ball orientation ↓ (d)
+At pos 26 (Magnetic Cannon) 2 x silver Ball orientation ↓ (d)
+At pos 23 (Launch Pad) 1 x red Ball orientation ↓ (d)

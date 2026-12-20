@@ -1,0 +1,5 @@
+W: ########### Redefinition of run name 'no name in first line' (file errors/12_no_name_in_first_line line 2!)
+W: ########### Missing run name (file errors/12_no_name_in_first_line line 2!)
+W: ########### 2 Errors found in input! (file errors/12_no_name_in_first_line!)
+W: ########### No valid data found (file errors/12_no_name_in_first_line line 2!)
+ERRORS 3

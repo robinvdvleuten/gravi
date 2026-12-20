@@ -1,0 +1,6 @@
+W: ########### Even number of elements expected, not 9 (file errors/27_bridge_elements line 2!)
+W: ########### No connection to a tile from xB at pos 41 orientation d and rail xba (file errors/27_bridge_elements line 2!)
+W: ########### 2 Errors found in input! (file errors/27_bridge_elements!)
+RUN 1 bridge elements 1 4 0 -
+T 1 xB 1 4 0 9 3 0
+ERRORS 2

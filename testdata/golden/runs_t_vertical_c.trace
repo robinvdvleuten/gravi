@@ -1,0 +1,58 @@
+0: start marble at xy=7,4 t=1 red (↗)
+0: start marble at 1
+0: to C xyz=10 2 31 dir 1
+0: to C xyz=7 1 31 dir 5
+0: to C xyz=5 2 29 dir 4
+0: to C xyz=6 2 29 dir 2
+0: to V xyz=5 4 22 dir 4
+0: to G xyz=5 4 12 dir M
+0: to C xyz=5 6 10 dir 3
+0: to Y xyz=3 5 4 dir 5
+0: to C xyz=2 5 4 dir 4
+0: to C xyz=2 6 4 dir 3
+0: to S xyz=5 8 0 dir 2
+0: to X xyz=6 7 0 dir 1
+0: to C xyz=8 6 0 dir 1
+0: to C xyz=9 7 0 dir 2
+0: to C xyz=10 6 0 dir 1
+0: to Z xyz=11 7 0 dir 2
+0: marble path finished or paused
+1: start marble at xy=7,4 t=1 green (↓)
+1: start marble at 1
+1: to C xyz=7 6 28 dir 3
+1: to C xyz=8 5 28 dir 1
+1: to X xyz=8 4 28 dir 0
+1: to C xyz=8 2 26 dir 0
+1: to D xyz=10 3 24 dir 2
+1: to G xyz=10 3 16 dir M
+1: to C xyz=6 1 12 dir 5
+1: to C xyz=3 3 6 dir 4
+1: to Y xyz=3 5 4 dir 3
+1: to C xyz=2 5 4 dir 4
+1: to C xyz=2 6 4 dir 3
+1: to S xyz=5 8 0 dir 2
+1: to X xyz=6 7 0 dir 1
+1: to C xyz=8 6 0 dir 1
+1: to C xyz=9 7 0 dir 2
+1: to C xyz=10 6 0 dir 1
+1: to Z xyz=11 7 0 dir 2
+1: marble path finished or paused
+2: start marble at xy=7,4 t=1 blue (↖)
+2: start marble at 1
+2: to C xyz=3 2 29 dir 5
+2: to C xyz=3 6 28 dir 3
+2: to C xyz=4 6 28 dir 2
+2: to C xyz=5 6 28 dir 1
+2: to V xyz=5 4 22 dir 0
+2: to G xyz=5 4 12 dir M
+2: to C xyz=5 6 10 dir 3
+2: to Y xyz=3 5 4 dir 5
+2: to C xyz=2 5 4 dir 4
+2: to C xyz=2 6 4 dir 3
+2: to S xyz=5 8 0 dir 2
+2: to C xyz=5 9 0 dir 3
+2: to X xyz=6 9 0 dir 2
+2: to C xyz=7 10 0 dir 2
+2: to C xyz=8 9 0 dir 1
+2: to M xyz=8 8 0 dir 0
+2: marble path finished or paused

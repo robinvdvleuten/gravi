@@ -1,0 +1,6 @@
+W: ########### marble on tile A cannot be in position b or too many marbles (file errors/48_wrong_marble_pos line 2!)
+W: ########### 1 Error) found in input! (file errors/48_wrong_marble_pos!)
+RUN 1 wrong marble pos 3 3 0 1
+T 1 A 3 3 0 - 0 0
+M 1 1 S
+ERRORS 1

@@ -1,0 +1,5 @@
+W: ########### Wrong rail direction 'x' (file errors/40_wrong_direction line 2!)
+W: ########### 1 Error) found in input! (file errors/40_wrong_direction!)
+RUN 1 wrong direction 2 2 0 -
+T 1 C 2 2 0 - 0 0
+ERRORS 1

@@ -1,0 +1,6 @@
+W: ########### Wrong balcony height 'e' (file errors/24_balcony_dir line 2!)
+W: ########### Wrong direction 0 for balcony at pos 33, should be 5 (file errors/24_balcony_dir line 2!)
+W: ########### 2 Errors found in input! (file errors/24_balcony_dir!)
+RUN 1 balcony dir 3 3 0 -
+T 2 B 3 3 0 1 0 0
+ERRORS 2

@@ -1,0 +1,61 @@
+Instructions for Balconies test, board size 2x2
+# direction f
+
+At pos 21 2 x Pillar
+At pos 52 2 x Pillar
+At pos 45 2 x Pillar
+At pos 76 2 x Pillar
+At pos 47 4 x Pillar
+At pos 67 4 x Pillar
+At pos 87 4 x Pillar
+At pos a7 4 x Pillar
+At pos 78 2 x Pillar
+At pos 2b 2 x Pillar
+At pos 5c 2 x Pillar
+From pillar 1 at pos 52 to pos 76 Wall 2 Long
+From pillar 1 at pos 45 to pos 21 Wall 1 Long
+From pillar 1 at pos 47 to pos 87 Wall 4 Long
+From pillar 3 at pos a7 to pos 67 Wall 5 Long
+From pillar 1 at pos 78 to pos 5c Wall 3 Long
+From pillar 1 at pos 2b to pos 47 Wall 6 Long
+At pos 31 Balcony in wall 1 hole 3 orientation ↑ (a)
+At pos 12 Balcony in wall 1 hole 3 orientation ↓ (d)
+At pos 32 Balcony in wall 1 hole 3 orientation ↑ (a)
+At pos 62 Balcony in wall 2 hole 3 orientation ↑ (a)
+At pos 23 Balcony in wall 1 hole 3 orientation ↓ (d)
+At pos 43 Balcony in wall 1 hole 3 orientation ↑ (a)
+At pos 53 Balcony in wall 2 hole 3 orientation ↓ (d)
+At pos 73 Balcony in wall 2 hole 3 orientation ↑ (a)
+At pos 24 Balcony in wall 1 hole 3 orientation ↓ (d)
+At pos 44 Balcony in wall 1 hole 3 orientation ↑ (a)
+At pos 54 Balcony in wall 2 hole 3 orientation ↓ (d)
+At pos 74 Balcony in wall 2 hole 3 orientation ↑ (a)
+At pos 35 Balcony in wall 1 hole 3 orientation ↓ (d)
+At pos 65 Balcony in wall 2 hole 3 orientation ↓ (d)
+At pos 85 Balcony in wall 2 hole 3 orientation ↑ (a)
+At pos 46 Balcony in wall 4 hole 3 orientation ↗ (b)
+At pos 56 Balcony in wall 4 hole 3 orientation ↗ (b)
+At pos 66 Balcony in wall 2 hole 3 orientation ↓ (d)
+At pos 66 Balcony in wall 5 hole 3 orientation ↗ (b)
+At pos 76 Balcony in wall 5 hole 3 orientation ↗ (b)
+At pos 37 Balcony in wall 6 hole 3 orientation ↘ (c)
+At pos 28 Balcony in wall 6 hole 3 orientation ↘ (c)
+At pos 48 Balcony in wall 4 hole 3 orientation ↙ (e)
+At pos 48 Balcony in wall 6 hole 3 orientation ↖ (f)
+At pos 58 Balcony in wall 4 hole 3 orientation ↙ (e)
+At pos 68 Balcony in wall 3 hole 3 orientation ↘ (c)
+At pos 68 Balcony in wall 5 hole 3 orientation ↙ (e)
+At pos 78 Balcony in wall 5 hole 3 orientation ↙ (e)
+At pos 29 Balcony in wall 6 hole 3 orientation ↘ (c)
+At pos 49 Balcony in wall 6 hole 3 orientation ↖ (f)
+At pos 69 Balcony in wall 3 hole 3 orientation ↘ (c)
+At pos 89 Balcony in wall 3 hole 3 orientation ↖ (f)
+At pos 1a Balcony in wall 6 hole 3 orientation ↘ (c)
+At pos 3a Balcony in wall 6 hole 3 orientation ↖ (f)
+At pos 5a Balcony in wall 3 hole 3 orientation ↘ (c)
+At pos 7a Balcony in wall 3 hole 3 orientation ↖ (f)
+At pos 3b Balcony in wall 6 hole 3 orientation ↖ (f)
+At pos 5b Balcony in wall 3 hole 3 orientation ↘ (c)
+At pos 7b Balcony in wall 3 hole 3 orientation ↖ (f)
+At pos 6c Balcony in wall 3 hole 3 orientation ↖ (f)
+

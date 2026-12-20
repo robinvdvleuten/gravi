@@ -1,0 +1,55 @@
+Name De Grote Tocht
+Date Dec 20, 2026
+Author Claude voor Robin
+Source alleen GraviTrax Starter Set
+Level 0
+# pijlers verdieping 2 (links boven, 4 hoog)
+25 4
+53 4
+21 4
+# pijlers verdieping 1 (rechts midden, 2 hoog)
+59 2
+87 2
+55 2
+# vanger onder de vortex, wissel, kanon
+43 2+Gc
+44 2S-f md
+45 2Mb mb oSb oSb
+# kanonbal: omhoog en via twee kruisingen naar rechts beneden
+28 2Xb
+29 1+Cc
+39 1+Cc
+3a 1Xc
+4b 1Cf ld
+8b Ca
+# lange route vanaf de wissel
+74 1+Cc lc
+98 Cb
+99 Ca
+89 Cb
+# splash onder de vrije val
+79 +Pc oc
+7a Cf
+# finale: 3-in-1 en landing
+8a Wd
+9a Za
+Level 1
+67 ^
+47 1Cf
+57 +Cc
+58 +Xb
+69 Cf
+79 Da
+Level 2
+33 ^
+23 1+Ad sd
+43 Va
+12 1+Ce
+21 1Cd
+31 1Cc
+32 +Cf
+42 +Cc
+53 Ce
+14 1+Ce
+25 1Cf
+35 1Cc sc

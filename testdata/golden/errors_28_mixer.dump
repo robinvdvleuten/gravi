@@ -1,0 +1,5 @@
+W: ########### For the mixer xM with orientation a the direction a of the outgoing ball is not possible (file errors/28_mixer line 2!)
+W: ########### 1 Error) found in input! (file errors/28_mixer!)
+RUN 1 mixer 1 4 0 -
+T 1 xM 1 4 0 0 0 0
+ERRORS 1

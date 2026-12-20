@@ -1,0 +1,6 @@
+W: ########### Wrong tile position '^' (file errors/09_position_unknown line 2!)
+W: ########### Position without further data (file errors/09_position_unknown line 2!)
+W: ########### Position unknown for level 1 (file errors/09_position_unknown line 2!)
+W: ########### 3 Errors found in input! (file errors/09_position_unknown!)
+RUN 1 position unknown 0 0 0 -
+ERRORS 3

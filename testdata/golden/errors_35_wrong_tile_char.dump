@@ -1,0 +1,6 @@
+W: ########### Wrong orientation char '%' (file errors/35_wrong_tile_char line 2!)
+W: ########### Wrong tile char '%' (file errors/35_wrong_tile_char line 2!)
+W: ########### 2 Errors found in input! (file errors/35_wrong_tile_char!)
+RUN 1 wrong tile char 2 2 0 -
+T 1 % 2 2 0 - 0 0
+ERRORS 2

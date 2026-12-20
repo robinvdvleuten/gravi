@@ -1,0 +1,6 @@
+W: ########### Wrong tile position 'test' (file errors/10_name_and_semicolon line 2!)
+W: ########### Position without further data (file errors/10_name_and_semicolon line 2!)
+W: ########### 2 Errors found in input! (file errors/10_name_and_semicolon!)
+RUN 1 and semicolon 3 3 0 -
+T 1 C 3 3 0 - 0 0
+ERRORS 2

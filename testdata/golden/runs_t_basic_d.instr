@@ -1,0 +1,32 @@
+Instructions for track D, board size 2x2
+# Cannon to strong
+# Alternate run works more reliably (change columns 3-5)
+#53 Cd 73
+#63 Cc
+#64 Mc 88
+#55 4Cd
+#65 4Cc 77
+
+At pos 53 Height Tile large, Curve orientation ↓ (d)
+At pos 63 Height Tile large, Curve orientation ↘ (c)
+At pos 55 4 x Height Tile large, Curve orientation ↓ (d)
+At pos 65 4 x Height Tile large, Curve orientation ↘ (c)
+At pos 75 Magnetic Cannon orientation ↘ (c)
+At pos 46 4 x Height Tile large, Curve orientation ↙ (e)
+At pos 37 2 x Height Tile large, Curve orientation ↙ (e)
+At pos 77 3 x Height Tile large, Curve orientation ↗ (b)
+At pos 38 2 x Height Tile large, Curve orientation ↖ (f)
+At pos 68 3 x Height Tile large, Curve orientation ↑ (a)
+At pos 88 3 x Height Tile large, Curve orientation ↗ (b)
+At pos 79 3 x Height Tile large, Landing orientation ↓ (d)
+At pos 89 3 x Height Tile large, Curve orientation ↑ (a)
+At pos 6a 5 x Height Tile large, Launch Pad orientation ↖ (f)
+From pos 53 (Curve) to pos 37 (Curve) Rail Long direction ↗ (b)
+From pos 63 (Curve) to pos 75 (Magnetic Cannon) Rail Short direction ↘ (c)
+From pos 65 (Curve) to pos 77 (Curve) Rail Short direction ↘ (c)
+From pos 75 (Magnetic Cannon) to pos 88 (Curve) Rail Medium direction ↘ (c)
+From pos 46 (Curve) to pos 6a (Launch Pad) Rail Long direction ↘ (c)
+From pos 38 (Curve) to pos 68 (Curve) Rail Medium direction ↓ (d)
+
+At pos 75 (Magnetic Cannon) 2 x red Ball orientation ↘ (c)
+At pos 6a (Launch Pad) 1 x red Ball orientation ↖ (f), green Ball orientation ↗ (b), blue Ball orientation ↓ (d)

@@ -1,0 +1,7 @@
+W: ########### Wrong tile position '55' (file errors/08_wrong_position line 2!)
+W: Only  height elements for plane 1 seen
+W: ########### 1 Error) found in input! (file errors/08_wrong_position!)
+RUN 1 wrong position 5 5 1 -
+T 1 ^ 1 1 1 - 0 1
+T 2 L 5 5 15 - - 1
+ERRORS 1

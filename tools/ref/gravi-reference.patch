@@ -1,0 +1,49 @@
+diff -ru a/lib/Game/MarbleRun/Draw.pm b/lib/Game/MarbleRun/Draw.pm
+--- a/lib/Game/MarbleRun/Draw.pm	2026-12-20 15:30:13.642335650 +0100
++++ b/lib/Game/MarbleRun/Draw.pm	2026-12-20 20:50:24.986301075 +0100
+@@ -1167,7 +1167,9 @@
+ 			[$i, $dir, $marbles->[$i][2]], $begin[$i], $dur[$i], $path[$i]);
+ 	}
+ 	# display the balls which have not moved
+-	for my $t_id (grep {$self->{tiles}{$_}[7] and $self->{tiles}{$_}[7] =~ /o/}
++	# KNIKKERBAAN FIX: deterministic order (tile id) instead of hash order
++	for my $t_id (sort { (($a =~ /^\d+$/) ? $a : 9e9) <=> (($b =~ /^\d+$/) ? $b : 9e9) or $a cmp $b }
++		grep {$self->{tiles}{$_}[7] and $self->{tiles}{$_}[7] =~ /o/}
+ 		keys %{$self->{tiles}}) {
+ 		my ($sym, $x, $y) = @{$self->{tiles}{$t_id}}[0,1,2];
+ 		my $state = $self->{tiles}{$t_id}[7];
+diff -ru a/lib/Game/MarbleRun/Store.pm b/lib/Game/MarbleRun/Store.pm
+--- a/lib/Game/MarbleRun/Store.pm	2026-12-20 15:30:13.642629041 +0100
++++ b/lib/Game/MarbleRun/Store.pm	2026-12-20 20:35:33.384988878 +0100
+@@ -140,9 +140,15 @@
+ 				# special case for walls
+ 				if ($r->[2] =~ /x[sml]/) {
+ 					my $ind = $data->[$i];
++					# KNIKKERBAAN FIX: pick the pillar at the height of the start pillar
+ 					if ($ind->[1] =~ /^x?L/ and abs($z + 14 - $ind->[4]) <= 1) {
+-						$r->[5] =$ind->[0];
+-						$z_to = [[$i, $ind->[4] + 14]];
++						my $cur = $r->[14];
++						if (! defined $cur or abs($ind->[4] - $t->[4]) < abs($data->[$cur][4] - $t->[4])
++							or (abs($ind->[4] - $t->[4]) == abs($data->[$cur][4] - $t->[4]) and $ind->[4] < $data->[$cur][4])) {
++							$r->[14] = $i;
++							$r->[5] =$ind->[0];
++							$z_to = [[$i, $ind->[4] + 14]];
++						}
+ 					}
+ 					next;
+ 				}
+diff -ru a/lib/Game/MarbleRun.pm b/lib/Game/MarbleRun.pm
+--- a/lib/Game/MarbleRun.pm	2026-12-20 15:30:13.642070945 +0100
++++ b/lib/Game/MarbleRun.pm	2026-12-20 20:50:34.454902432 +0100
+@@ -1753,8 +1753,8 @@
+ 						$detail = '';
+ 					}
+ 				} elsif ($sym =~ /^[US]$|^xD/) {
+-					# random orientation of lever is (tunnel)switch and dipper
+-					$detail = int rand(2) ? '+' : '-';
++					# KNIKKERBAAN FIX: lever in middle position instead of a random one
++					$detail = '';
+ 				}
+ 				undef $tdir if $sym eq '+';
+ 				$str .= ' ' . $self->dir_string($tdir) if defined $tdir;

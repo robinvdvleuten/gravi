@@ -1,0 +1,5 @@
+W: ########### Level 1 already seen at pos 00 (file errors/15_repeated_level line 2!)
+W: ########### Position unknown for level 1 (file errors/15_repeated_level line 2!)
+W: ########### 2 Errors found in input! (file errors/15_repeated_level!)
+RUN 1 repeated level 0 0 0 -
+ERRORS 2

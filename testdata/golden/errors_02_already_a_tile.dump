@@ -1,0 +1,6 @@
+W: ########### At pos 11 level 0 (0) is already a tile C (file errors/02_already_a_tile line 2!)
+W: ########### 1 Error) found in input! (file errors/02_already_a_tile!)
+RUN 1 already a tile 1 1 0 -
+T 1 C 1 1 0 - 0 0
+T 2 C 1 1 0 - 0 0
+ERRORS 1

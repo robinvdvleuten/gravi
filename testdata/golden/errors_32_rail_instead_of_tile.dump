@@ -1,0 +1,5 @@
+W: ########### Rail Short 's' is not a tile (file errors/32_rail_instead_of_tile line 2!)
+W: ########### 1 Error) found in input! (file errors/32_rail_instead_of_tile!)
+RUN 1 rail instead of tile 2 2 0 -
+T 1 s 2 2 0 - 0 0
+ERRORS 1

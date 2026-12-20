@@ -1,0 +1,42 @@
+Name De Kettingreactie
+Date Dec 20, 2026
+Author Claude voor Robin
+Source alleen GraviTrax Starter Set
+Level 0
+13 4  # pijler verdieping 2
+15 1Cb
+16 1Cf
+24 1+Cd
+25 1+Ca
+26 1Md sd oSd oSd
+34 2Ca
+41 4  # pijler verdieping 2
+43 2+Gb
+45 4  # pijler verdieping 2
+55 1  # pijler verdieping 1
+59 1  # pijler verdieping 1
+65 Pd oBd
+74 Cd
+75 Ca
+84 Za
+87 1  # pijler verdieping 1
+Level 1
+67 ^
+46 1Cc
+48 +Cc
+57 1Cb
+58 +Ca
+65 Dc
+66 Cf
+67 +Cd
+76 Cf
+77 Ca
+Level 2
+33 ^
+23 2Ad oRd  # leg alleen deze ene rode knikker neer
+33 2Cc
+34 1+Cb
+35 1Cc
+43 Vc
+44 +Cb
+45 +Ca

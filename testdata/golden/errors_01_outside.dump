@@ -1,0 +1,9 @@
+W: ########### Position (1,-1) is outside of board (file errors/01_outside line 2!)
+W: ########### No connection to a tile from A at pos 11 orientation a and rail sd (file errors/01_outside line 2!)
+W: ########### 2 Errors found in input! (file errors/01_outside!)
+RUN 1 outside 1 1 0 3
+T 1 A 1 1 0 - 0 0
+M 1 0 R
+M 1 2 G
+M 1 4 B
+ERRORS 2
