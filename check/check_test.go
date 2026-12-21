@@ -110,6 +110,17 @@ func TestSharpBendAfterCannon(t *testing.T) {
 	}
 }
 
+// A typo in a base plate line puts the landing eight plates away from the
+// rest; the next plate over is fine.
+func TestFarBasePlate(t *testing.T) {
+	if n := codes(t, "far\n11 Ad\n21 Cd\n_ 1 9\n31 Za\n")["board"]; n != 1 {
+		t.Errorf("%d far base plates reported, want 1", n)
+	}
+	if n := codes(t, "near\n11 Ad\n21 Cd\n_ 1 2\n31 Za\n")["board"]; n != 0 {
+		t.Errorf("%d far base plates reported for the next plate, want 0", n)
+	}
+}
+
 func TestCannonHeadroom(t *testing.T) {
 	// level 1 on stacks of 3 large tiles: 5 units above a cannon on a small tile
 	for _, x := range check.Run(parse(t, "room\n24 3\n44 3\n35 3\n33 +Mb\nLevel 1\n34 ^\n"), nil, false) {

@@ -106,6 +106,8 @@ Besides gravi's own checks of the notation and the marble paths,
 * splash sides that send a marble nowhere;
 * a sharp bend as the first bend after a magnetic cannon: the marble comes
   out so fast that only the wide track of a curve holds it.
+* a board with more empty base plates than plates with tiles: usually a typo
+  in a position or a base plate line, which makes pictures and booklets huge.
 
 With `-v` it also shows the assumptions behind these checks.
 

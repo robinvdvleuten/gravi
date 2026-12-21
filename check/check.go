@@ -17,6 +17,7 @@ import (
 	"github.com/robinvdvleuten/gravi/catalog"
 	"github.com/robinvdvleuten/gravi/hexgrid"
 	"github.com/robinvdvleuten/gravi/internal/perl"
+	"github.com/robinvdvleuten/gravi/inventory"
 	"github.com/robinvdvleuten/gravi/notation"
 	"github.com/robinvdvleuten/gravi/sim"
 )
@@ -58,6 +59,7 @@ var Assumptions = []string{
 	"room under a level: at least 5 units, 4 for a catcher (tightest tested examples)",
 	"a marble from the launch pad can climb at most 2 units above the pad, from a catcher 1 unit",
 	"room under a level for a magnetic cannon: at least 6 units",
+	"a board has no more empty base plates than base plates with tiles",
 	"a marble rolls at most 4 positions on one height before it drops, 7 on its last stretch",
 	"the first bend after a magnetic cannon must be the wide track of a curve",
 }
@@ -243,6 +245,25 @@ func (c *checker) splashes() {
 	}
 }
 
+// plates finds a board with more empty base plates than plates with tiles:
+// a typo in a position or a base plate line ("_ 1 2112") puts tiles far from
+// the rest, and the pictures and booklets grow with the board.
+func (c *checker) plates() {
+	used := map[[2]int]bool{}
+	var far notation.Tile
+	for _, t := range c.run.Tiles {
+		p := [2]int{(t.X - 1) / 6, (t.Y - 1) / 5}
+		used[p] = true
+		if p[0]+p[1] > (far.X-1)/6+(far.Y-1)/5 {
+			far = t
+		}
+	}
+	if all := inventory.BasePlates(c.run); all-len(used) > len(used) {
+		c.add(Warning, "board", far.X, far.Y, "the board needs %d base plates, but tiles stand on only %d of them: check the position of %s at %s and the base plate lines",
+			all, len(used), catalog.Label(far.Elem), c.pos(far.X, far.Y))
+	}
+}
+
 var dirName = []string{"up", "up right", "down right", "down", "down left", "up left"}
 
 // leadsOn tells whether a marble leaving tile t in direction d rolls on: a
@@ -296,7 +317,7 @@ func (s Severity) String() string {
 // Finding is a problem found in a run.
 type Finding struct {
 	Severity Severity
-	Code     string // uphill, rail-height, collision, headroom, step, flat, cannon, splash
+	Code     string // uphill, rail-height, collision, headroom, step, flat, cannon, splash, board
 	X, Y     int
 	Message  string
 }
@@ -343,6 +364,7 @@ func Run(run *notation.Run, s *sim.Sim, relative bool) []Finding {
 		c.cannons(s)
 	}
 	c.splashes()
+	c.plates()
 	sort.SliceStable(c.out, func(i, j int) bool { return c.out[i].Severity > c.out[j].Severity })
 	return c.out
 }
