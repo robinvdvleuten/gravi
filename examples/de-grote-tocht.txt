@@ -3,22 +3,21 @@ Date Dec 20, 2026
 Author Claude voor Robin
 Source alleen GraviTrax Starter Set
 Level 0
-# pijlers verdieping 2 (links boven, 4 hoog)
-25 4
-53 4
-21 4
+# pijlers verdieping 2 (links boven, 4,5 hoog)
+25 4+
+53 4+
+21 4+
 # pijlers verdieping 1 (rechts midden, 2,5 hoog)
 59 2+
 87 2+
 55 2+
 # vanger onder de vortex, wissel, kanon
-43 1+Gc
-44 1+S-f md
-45 1+Mb mb oSb oSb
-# kanonbal: omhoog en via twee kruisingen naar rechts beneden
-28 2Xb
-29 2Cc
-39 2Cc
+43 1Gc
+44 1S-f md
+45 1Mb mb oSb oSb
+# kanonbal: omhoog, ruime bocht, via twee kruisingen naar rechts beneden
+28 2Ce
+39 2Xc
 3a 2Xc
 4b 2Cf ld
 8b Ca
@@ -27,8 +26,8 @@ Level 0
 98 Cb
 99 Ca
 89 Cb
-# splash onder de vrije val
-79 Pc oc
+# vanger onder de vrije val
+79 Gc
 7a Cf
 # finale: 3-in-1 en landing
 8a Wd
@@ -42,14 +41,11 @@ Level 1
 79 Da
 Level 2
 33 ^
-23 Ad sd
+23 +Ad sd
 43 Va
-12 Ce
-21 Cd
-31 Cc
-32 Cf
+12 +Cb md
 42 Cc
 53 Ce
-14 Ce
-25 Cf
-35 Cc sc
+14 +Ce
+25 +Cf
+35 +Cc sc

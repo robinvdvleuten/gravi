@@ -4,40 +4,36 @@ Author Claude voor Robin
 Source alleen GraviTrax Starter Set
 Level 0
 47 3  # pijler verdieping 1
-61 2Cb ld
+72 1Cd sd
+73 1Ce
 75 3  # pijler verdieping 1
 79 3  # pijler verdieping 1
-85 1Mf lf oSf oSf
-86 1S-b
+85 1Mf sf oSf oSf
+86 1S-b sd
 87 1Ge
-93 1Ce sc
-96 1Za
-a1 1Cf sb
-a5 1Cb
+92 Cf
+93 Ce
+94 Cb
+95 Cc
+a5 Cc
+a6 Za
 Level 1
 67 ^
 55 3  # pijler verdieping 2, staat op verdieping 1
-57 1Ge se
+57 +Gc  # vangt de vortex-knikkers
+58 +Cf
 59 3  # pijler verdieping 2, staat op verdieping 1
-65 1Cd
-66 1Ce
 67 3  # pijler verdieping 2, staat op verdieping 1
-68 1Ce
-75 1Cf
-77 1Yd
-78 1Cf
-79 1Cd
-87 1Da
+68 +Ca
+77 +Cd
+87 +Da
 Level 2
 47 ^
-27 Cb sc
-36 Cd
-37 Aa  # start bovenin de toren
-38 Cf
+27 +Cb sc
+36 +Cd sd
+37 +Aa oRa oBe  # start bovenin de toren: rood omhoog, blauw linksonder
 39 Cf
-46 Xa
 48 Xa
 49 Ca
 56 Cf
 57 Vb
-58 Xa sd

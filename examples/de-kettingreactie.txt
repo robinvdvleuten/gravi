@@ -15,28 +15,28 @@ Level 0
 45 5  # pijler verdieping 2
 55 2+  # pijler verdieping 1
 59 2+  # pijler verdieping 1
-65 Pd oBd
+65 Gd
 74 Cd
 75 Ca
 84 Za
 87 2+  # pijler verdieping 1
 Level 1
 67 ^
-46 Cc
-48 Cc
-57 Cb
-58 Ca
+46 +Cc
+48 +Cc
+57 +Cb
+58 +Xa sd
 65 Dc
 66 Cf
-67 Cd
 76 Cf
-77 Ca
+77 Ce
+78 Ce
 Level 2
 33 ^
-23 Ad oRd  # leg alleen deze ene rode knikker neer
-33 Cc
-34 Cb
-35 Cc
-43 Vc
-44 Cb
-45 Ca
+23 +Ad oRd  # leg alleen deze ene rode knikker neer
+33 +Cc
+34 +Cb
+35 +Cc
+43 Va
+45 +Ca se
+53 Cf

@@ -24,7 +24,7 @@ func findings(t *testing.T, file string) []check.Finding {
 // The runs from the Ravensburger construction plan booklet are built and
 // tested by many people: the checks must not complain about them.
 func TestBookletRunsAreClean(t *testing.T) {
-	files, _ := filepath.Glob("../testdata/runs/t_basic_*")
+	files, _ := filepath.Glob("../testdata/runs/t_*_*")
 	if len(files) == 0 {
 		t.Fatal("no booklet runs")
 	}
@@ -70,6 +70,45 @@ func TestExamplesAreClean(t *testing.T) {
 			}
 		}
 	}
+}
+
+// codes returns the codes of the findings for a run written out.
+func codes(t *testing.T, content string) map[string]int {
+	t.Helper()
+	run := parse(t, content)
+	s := sim.New(run)
+	s.Run()
+	out := map[string]int{}
+	for _, x := range check.Run(run, s, false) {
+		out[x.Code]++
+	}
+	return out
+}
+
+func TestFlat(t *testing.T) {
+	// five junctions in a row on one height, then a rail down to a landing
+	if codes(t, "flat\n11 1Ad\n21 1Xa\n31 1Xa\n41 1Xa\n51 1Xa\n61 1Xa sd\n81 Za\n")["flat"] != 1 {
+		t.Error("long flat stretch not reported")
+	}
+	if codes(t, "flat\n11 1Ad\n21 1Xa\n31 1Xa\n41 1Xa\n51 1Xa sd\n71 Za\n")["flat"] != 0 {
+		t.Error("four positions on one height reported")
+	}
+}
+
+func TestSplashSides(t *testing.T) {
+	if n := codes(t, "splash\n11 Pa\n")["splash"]; n != 3 {
+		t.Errorf("%d open sides of a lone splash reported, want 3", n)
+	}
+}
+
+func TestCannonHeadroom(t *testing.T) {
+	// level 1 on stacks of 3 large tiles: 5 units above a cannon on a small tile
+	for _, x := range check.Run(parse(t, "room\n24 3\n44 3\n35 3\n33 +Mb\nLevel 1\n34 ^\n"), nil, false) {
+		if x.Code == "headroom" && strings.Contains(x.Message, "Cannon") {
+			return
+		}
+	}
+	t.Error("cannon without room for its arch not reported")
 }
 
 func TestRailThroughPillar(t *testing.T) {

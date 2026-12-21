@@ -95,11 +95,17 @@ Besides gravi's own checks of the notation and the marble paths,
 * rails a marble would have to roll up higher than it started;
 * straight rails that run through a tile or a height stack;
 * tiles with less room under a transparent level than in any of gravi's tested
-  example runs;
-* rails whose height difference is outside the range in gravi's rail table.
+  example runs; a magnetic cannon needs 6 units for its arch;
+* rails whose height difference is outside the range in gravi's rail table;
 * marbles rolling from one tile onto the next one a unit lower: gravi allows
   it, but tiles next to each other must be equally high, with a rail where
-  the height changes.
+  the height changes;
+* marbles rolling more than 4 positions on one height (7 on their last
+  stretch) before they drop: longer than in any of Ravensburger's plans, and
+  in a real run they stop halfway;
+* splash sides that send a marble nowhere;
+* a sharp bend as the first bend after a magnetic cannon: the marble comes
+  out so fast that only the wide track of a curve holds it.
 
 With `-v` it also shows the assumptions behind these checks.
 

@@ -33,6 +33,17 @@ var (
 	// shipped with gravi (wf_track6: curves with 5 units, wf_track1/3/6: catchers with 4).
 	MinClearance        = 5.0
 	MinClearanceCatcher = 4.0
+	// The arch of the magnetic cannon needs a unit more: a level 5 units
+	// above it rests on the arch (found building De Grote Tocht).
+	MinClearanceCannon = 6.0
+
+	// Positions a marble rolls on one height before it must drop again (a
+	// rail counts as one position): the longest stretches in the runs of
+	// Ravensburger's construction plan booklets (t_basic_*, t_vertical_*).
+	// On its last stretch, to a landing or into a cannon, a marble may slow
+	// down and roll longer.
+	MaxFlat    = 4
+	MaxFlatEnd = 7
 
 	// Height a marble gains from the ramp of the launch pad and from the slope
 	// inside a catcher, used when checking that a marble never ends higher than
@@ -47,6 +58,9 @@ var Assumptions = []string{
 	"tile thickness = 2 units, marble diameter = 2.5 units, rail body 1 unit below the track",
 	"room under a level: at least 5 units, 4 for a catcher (tightest tested examples)",
 	"a marble from the launch pad can climb at most 2 units above the pad, from a catcher 1 unit",
+	"room under a level for a magnetic cannon: at least 6 units",
+	"a marble rolls at most 4 positions on one height before it drops, 7 on its last stretch",
+	"the first bend after a magnetic cannon must be the wide track of a curve",
 }
 
 // energy follows each marble: a marble that starts on a launch pad (or rolls
@@ -126,6 +140,144 @@ func (c *checker) steps(s *sim.Sim) {
 	}
 }
 
+// flat finds marbles rolling too far on one height: without a drop they lose
+// their speed and stop halfway. A stretch starts where a marble drops (down a
+// rail, into a catcher or vortex), is pushed, or starts.
+func (c *checker) flat(s *sim.Sim) {
+	for id, p := range s.Paths {
+		if len(p) < 2 {
+			continue
+		}
+		n, start, prev := 0, p[0], p[0]
+		end := func(last sim.Point, final bool) {
+			limit := MaxFlat
+			if final {
+				limit = MaxFlatEnd
+			}
+			if n > limit {
+				c.add(Warning, "flat", start.X, start.Y, "%smarble %d rolls %d positions on height %s from %s to %s without dropping, more than the %d in Ravensburger's plans: it may stop halfway",
+					c.color(id), id, n, perl.FmtNum(start.Z), c.pos(start.X, start.Y), c.pos(last.X, last.Y), limit)
+			}
+		}
+		for _, q := range p[1:] {
+			if _, ok := catalog.Rails[q.Sym]; ok {
+				continue
+			}
+			if q.X == prev.X && q.Y == prev.Y { // falls or stops where it is
+				if q.Z < prev.Z {
+					end(prev, false)
+					n, start = 0, q
+				}
+				prev = q
+				continue
+			}
+			// a rail counts as one position: its smooth track keeps the speed
+			if q.Z != prev.Z {
+				end(prev, false)
+				n, start = 0, q
+			} else {
+				n++
+			}
+			prev = q
+		}
+		end(prev, true)
+	}
+}
+
+// dirTo returns the direction from a to b on one line, or -1.
+func dirTo(a, b sim.Point) int {
+	for d := 0; d < 6; d++ {
+		for l := 1; l <= 6; l++ {
+			if x, y := hexgrid.ToPosition(a.X, a.Y, d, l); x == b.X && y == b.Y {
+				return d
+			}
+		}
+	}
+	return -1
+}
+
+// cannons finds a sharp bend as the first bend after a magnetic cannon: the
+// marble comes so fast that it flies out of the narrow track of a curve.
+func (c *checker) cannons(s *sim.Sim) {
+	for id, p := range s.Paths {
+		if len(p) < 3 || p[0].Sym != "M" {
+			continue
+		}
+		var pts []sim.Point // positions the marble passes, rails left out
+		for _, q := range p {
+			if _, ok := catalog.Rails[q.Sym]; ok {
+				continue
+			}
+			if len(pts) > 0 && q.X == pts[len(pts)-1].X && q.Y == pts[len(pts)-1].Y {
+				break // it falls or stops: slow again
+			}
+			pts = append(pts, q)
+		}
+		for i := 2; i < len(pts); i++ {
+			in, out := dirTo(pts[i-2], pts[i-1]), dirTo(pts[i-1], pts[i])
+			if in < 0 || out < 0 || in == out {
+				continue
+			}
+			if turn := (out - in + 6) % 6; turn == 2 || turn == 4 {
+				b := pts[i-1]
+				c.add(Warning, "cannon", b.X, b.Y, "%smarble %d from the magnetic cannon at %s takes a sharp bend at %s first: it comes too fast and flies out; use the wide track of a curve",
+					c.color(id), id, c.pos(p[0].X, p[0].Y), c.pos(b.X, b.Y))
+			}
+			break
+		}
+	}
+}
+
+// splashes finds sides of a splash that lead nowhere: the splash sends a
+// marble out on any of its three sides.
+func (c *checker) splashes() {
+	for _, t := range c.run.Tiles {
+		if t.Elem != "P" {
+			continue
+		}
+		o := perl.Int(t.Orient.S)
+		for k := 0; k < 6; k += 2 {
+			d := (o + k) % 6
+			if c.leadsOn(t, d) {
+				continue
+			}
+			c.add(Warning, "splash", t.X, t.Y, "the splash at %s can send a marble %s, where nothing takes it",
+				c.pos(t.X, t.Y), dirName[d])
+		}
+	}
+}
+
+var dirName = []string{"up", "up right", "down right", "down", "down left", "up left"}
+
+// leadsOn tells whether a marble leaving tile t in direction d rolls on: a
+// rail starts there, or a tile lies next to it at the same height.
+func (c *checker) leadsOn(t notation.Tile, d int) bool {
+	for _, r := range c.run.Rails {
+		if r.From == t.ID && r.Dir == d {
+			return true
+		}
+		if r.To.Def && perl.Int(r.To.S) == t.ID {
+			if from := c.byID[r.From]; from != nil && dirTo(sim.Point{X: t.X, Y: t.Y}, sim.Point{X: from.X, Y: from.Y}) == d {
+				return true
+			}
+		}
+	}
+	x, y := hexgrid.ToPosition(t.X, t.Y, d, 1)
+	for _, o := range c.at[[2]int{x, y}] {
+		if !o.height && o.Z == t.Z && o.Level == t.Level {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *checker) color(id int) string {
+	if id < len(c.run.Marbles) {
+		return catalog.Colors[c.run.Marbles[id].Color] + " "
+	}
+	return ""
+}
+
 // Severity of a finding.
 type Severity int
 
@@ -148,7 +300,7 @@ func (s Severity) String() string {
 // Finding is a problem found in a run.
 type Finding struct {
 	Severity Severity
-	Code     string // uphill, rail-height, collision, headroom, step
+	Code     string // uphill, rail-height, collision, headroom, step, flat, cannon, splash
 	X, Y     int
 	Message  string
 }
@@ -198,7 +350,10 @@ func Run(run *notation.Run, s *sim.Sim, relative bool) []Finding {
 	if s != nil {
 		c.energy(s)
 		c.steps(s)
+		c.flat(s)
+		c.cannons(s)
 	}
+	c.splashes()
 	sort.SliceStable(c.out, func(i, j int) bool { return c.out[i].Severity > c.out[j].Severity })
 	return c.out
 }
@@ -281,8 +436,11 @@ func (c *checker) headroom() {
 				continue // above the level (balconies), not below it
 			}
 			need := MinClearance
-			if t.Elem == "G" {
+			switch t.Elem {
+			case "G":
 				need = MinClearanceCatcher
+			case "M":
+				need = MinClearanceCannon
 			}
 			if room := plateBottom - float64(t.Z); room < need {
 				c.add(Warning, "headroom", t.X, t.Y, "%s at %s (height %d) has %s units of room under level %d; the tightest tested example has %s: check that a marble fits",
