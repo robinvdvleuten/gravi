@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/robinvdvleuten/knikkerbaan/catalog"
+	"github.com/robinvdvleuten/gravi/catalog"
 )
 
 // Val is a Perl-like scalar that may be undefined.

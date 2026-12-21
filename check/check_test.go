@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robinvdvleuten/knikkerbaan/check"
-	"github.com/robinvdvleuten/knikkerbaan/notation"
-	"github.com/robinvdvleuten/knikkerbaan/sim"
+	"github.com/robinvdvleuten/gravi/check"
+	"github.com/robinvdvleuten/gravi/notation"
+	"github.com/robinvdvleuten/gravi/sim"
 )
 
 func findings(t *testing.T, file string) []check.Finding {

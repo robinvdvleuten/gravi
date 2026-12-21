@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/robinvdvleuten/knikkerbaan/catalog"
-	"github.com/robinvdvleuten/knikkerbaan/hexgrid"
-	"github.com/robinvdvleuten/knikkerbaan/internal/perl"
+	"github.com/robinvdvleuten/gravi/catalog"
+	"github.com/robinvdvleuten/gravi/hexgrid"
+	"github.com/robinvdvleuten/gravi/internal/perl"
 )
 
 var (

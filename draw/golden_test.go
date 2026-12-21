@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robinvdvleuten/knikkerbaan/draw"
-	"github.com/robinvdvleuten/knikkerbaan/notation"
+	"github.com/robinvdvleuten/gravi/draw"
+	"github.com/robinvdvleuten/gravi/notation"
 )
 
 var reComment = regexp.MustCompile(`(?s)\n\t<!--.*?-->`)

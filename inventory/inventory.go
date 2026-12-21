@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/robinvdvleuten/knikkerbaan/catalog"
-	"github.com/robinvdvleuten/knikkerbaan/notation"
+	"github.com/robinvdvleuten/gravi/catalog"
+	"github.com/robinvdvleuten/gravi/notation"
 )
 
 // Counts maps element symbols to numbers of pieces.
@@ -274,32 +274,4 @@ func ParseMaterial(content string) (*Material, []string) {
 		}
 	}
 	return m, errs
-}
-
-// Format writes material back in material notation.
-func (m *Material) Format() string {
-	var b strings.Builder
-	if m.Comment != "" {
-		for _, l := range strings.Split(strings.TrimRight(m.Comment, "\n"), "\n") {
-			b.WriteString("# " + l + "\n")
-		}
-	}
-	b.WriteString("Owner " + m.Owner)
-	if m.Main {
-		b.WriteString(" *")
-	}
-	b.WriteString("\n")
-	ids := make([]int, 0, len(m.Sets))
-	for id := range m.Sets {
-		ids = append(ids, id)
-	}
-	sort.Ints(ids)
-	for _, id := range ids {
-		s, _ := catalog.SetByID(id)
-		fmt.Fprintf(&b, "%d %s\n", m.Sets[id], s.Name)
-	}
-	for _, k := range m.Elements.Keys() {
-		fmt.Fprintf(&b, "%d %s\n", m.Elements[k], k)
-	}
-	return b.String()
 }

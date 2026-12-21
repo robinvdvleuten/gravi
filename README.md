@@ -1,21 +1,22 @@
-# knikkerbaan
+# gravi (Go)
 
 Check, simulate and explain [GraviTrax](https://www.ravensburger.com/gravitrax)
 marble runs written in gravi notation.
 
-knikkerbaan is a Go port of **gravi** by Wolfgang Friebel
+This is a Go port of **gravi** by Wolfgang Friebel
 ([wofr06/marblerun](https://github.com/wofr06/marblerun)). It reads the same
 notation, gives the same error messages, moves the marbles with the same rules,
 writes the same building instructions and draws the same SVG pictures, all
 checked against gravi's own output. On top of that it fixes a few bugs and adds
 physical checks gravi does not do (see [DEVIATIONS.md](DEVIATIONS.md)).
 
-*Knikkerbaan* is Dutch for marble run.
+The command is called `gravi` too, but it uses subcommands instead of
+gravi's single letter options, and it works on files instead of a database.
 
 ## Install
 
 ```sh
-go install github.com/robinvdvleuten/knikkerbaan/cmd/knikkerbaan@latest
+go install github.com/robinvdvleuten/gravi/cmd/gravi@latest
 ```
 
 ## Notation
@@ -38,29 +39,24 @@ on two large height tiles, `62 Za` the landing. The notation is described in
 gravi's manual,
 [gravi_en.pdf](https://github.com/wofr06/marblerun/blob/main/doc/gravi_en.pdf)
 and the [short reference](https://github.com/wofr06/marblerun/blob/main/doc/shortref.pdf).
-`knikkerbaan elements` lists all symbols.
+`gravi elements` lists all symbols.
 
 ## Use
 
 ```sh
-knikkerbaan check run.txt            # notation, marble paths and physical checks
-knikkerbaan show run.txt             # building instructions
-knikkerbaan -o run show run.txt      # ... and run_0.svg, run_1.svg, run.svg
-knikkerbaan -m -o run show run.txt   # with moving marbles
-knikkerbaan simulate run.txt         # where does every marble end?
-knikkerbaan count run.txt            # elements needed and missing
+gravi check run.txt            # notation, marble paths and physical checks
+gravi show run.txt             # building instructions
+gravi -o run show run.txt      # ... and run_0.svg, run_1.svg, run.svg
+gravi -m -o run show run.txt   # with moving marbles
+gravi simulate run.txt         # where does every marble end?
+gravi count run.txt            # elements needed and missing
 ```
 
-Runs and owned material can be stored, like in gravi:
+`count` compares with your material, given as a file:
 
 ```sh
-knikkerbaan add run.txt material.txt
-knikkerbaan list                     # all stored runs; OK = enough material
-knikkerbaan list OK,2x2              # runs you can build on 2x2 base plates
-knikkerbaan show 3
+gravi -material mine.txt count run.txt
 ```
-
-A material file names the owner and what they have:
 
 ```
 Owner Robin *
@@ -73,7 +69,7 @@ Without material one Starter Set is assumed.
 ## Checks
 
 Besides gravi's own checks of the notation and the marble paths,
-`knikkerbaan check` reports:
+`gravi check` reports:
 
 * rails a marble would have to roll up higher than it started;
 * straight rails that run through a tile or a height stack;
@@ -94,7 +90,6 @@ With `-v` it also shows the assumptions behind these checks.
 | `inventory` | count needed and owned elements |
 | `instructions` | building instructions |
 | `draw` | SVG pictures with optional animation |
-| `store` | keep runs and material in a directory |
 
 ## How it is tested
 
@@ -102,12 +97,12 @@ With `-v` it also shows the assumptions behind these checks.
 `testdata/errors` holds the error cases from gravi's test suite. The files in
 `testdata/golden` were produced by gravi itself, with the scripts in
 `tools/ref` (`setup.sh` clones gravi at the tested commit, `regen.sh`
-regenerates everything). `go test ./...` compares knikkerbaan with them:
+regenerates everything). `go test ./...` compares this port with them:
 parse results and messages, marble traces, instructions, element counts and
 134 SVG pictures.
 
 ## License
 
-GPL-3.0, like gravi. knikkerbaan is a derivative work of gravi,
+GPL-3.0, like gravi. This port is a derivative work of gravi,
 Copyright (C) 2020-2025 Wolfgang Friebel. GraviTrax is a trademark of
 Ravensburger.

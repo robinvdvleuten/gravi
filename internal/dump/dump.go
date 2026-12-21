@@ -1,5 +1,5 @@
 // Package dump prints parse results in the canonical form used to compare
-// knikkerbaan with gravi (see testdata/ and tools/ref/).
+// this Go port with the Perl original (see testdata/ and tools/ref/).
 package dump
 
 import (
@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/robinvdvleuten/knikkerbaan/notation"
+	"github.com/robinvdvleuten/gravi/notation"
 )
 
 var reIntText = regexp.MustCompile(`^\s*[+-]?\d+\s*$`)
@@ -29,7 +29,7 @@ func affinity(v notation.Val) string {
 }
 
 // Run prints a run in the same canonical form as the reference dumper
-// used to compare knikkerbaan with gravi.
+// used to compare this Go port with the Perl original.
 func Run(w io.Writer, res *notation.Result) {
 	for _, d := range res.Diagnostics {
 		if res.Died != "" && d == res.Died {

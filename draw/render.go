@@ -5,10 +5,10 @@ import (
 	"regexp"
 	"strconv"
 
-	"github.com/robinvdvleuten/knikkerbaan/catalog"
-	"github.com/robinvdvleuten/knikkerbaan/instructions"
-	"github.com/robinvdvleuten/knikkerbaan/notation"
-	"github.com/robinvdvleuten/knikkerbaan/sim"
+	"github.com/robinvdvleuten/gravi/catalog"
+	"github.com/robinvdvleuten/gravi/instructions"
+	"github.com/robinvdvleuten/gravi/notation"
+	"github.com/robinvdvleuten/gravi/sim"
 )
 
 // Options control rendering.

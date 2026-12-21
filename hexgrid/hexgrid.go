@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/robinvdvleuten/knikkerbaan/internal/perl"
+	"github.com/robinvdvleuten/gravi/internal/perl"
 )
 
 // ToPosition returns the position len steps from (x1, y1) in direction dir.

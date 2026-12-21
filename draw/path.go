@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/robinvdvleuten/knikkerbaan/catalog"
-	"github.com/robinvdvleuten/knikkerbaan/internal/perl"
-	"github.com/robinvdvleuten/knikkerbaan/sim"
+	"github.com/robinvdvleuten/gravi/catalog"
+	"github.com/robinvdvleuten/gravi/internal/perl"
+	"github.com/robinvdvleuten/gravi/sim"
 )
 
 const speed = 20.0

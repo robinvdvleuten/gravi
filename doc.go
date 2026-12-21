@@ -1,7 +1,7 @@
-// Package knikkerbaan checks, simulates and explains GraviTrax marble runs
+// Package gravi checks, simulates and explains GraviTrax marble runs
 // written in gravi notation.
 //
-// knikkerbaan is a Go port of gravi (Game::MarbleRun) by Wolfgang Friebel,
+// This module is a Go port of gravi (Game::MarbleRun) by Wolfgang Friebel,
 // https://github.com/wofr06/marblerun, and is licensed under the GPL-3.0.
 //
 // The work is split in packages:
@@ -11,4 +11,4 @@
 //   - sim: move marbles through a run
 //   - inventory: count needed and owned elements
 //   - instructions: building instructions as text
-package knikkerbaan
+package gravi

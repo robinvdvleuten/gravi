@@ -1,4 +1,4 @@
-package knikkerbaan_test
+package gravi_test
 
 import (
 	"bytes"
@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robinvdvleuten/knikkerbaan/instructions"
-	"github.com/robinvdvleuten/knikkerbaan/internal/dump"
-	"github.com/robinvdvleuten/knikkerbaan/inventory"
-	"github.com/robinvdvleuten/knikkerbaan/notation"
-	"github.com/robinvdvleuten/knikkerbaan/sim"
+	"github.com/robinvdvleuten/gravi/instructions"
+	"github.com/robinvdvleuten/gravi/internal/dump"
+	"github.com/robinvdvleuten/gravi/inventory"
+	"github.com/robinvdvleuten/gravi/notation"
+	"github.com/robinvdvleuten/gravi/sim"
 )
 
 // The golden files in testdata/golden were produced by gravi itself (with the
@@ -60,7 +60,7 @@ func TestParseMatchesGravi(t *testing.T) {
 		var buf bytes.Buffer
 		dump.Run(&buf, parse(t, f))
 		if buf.String() != want {
-			t.Errorf("%s: parse result differs from gravi\n--- gravi\n%s--- knikkerbaan\n%s", f, want, buf.String())
+			t.Errorf("%s: parse result differs from gravi\n--- gravi (Perl)\n%s--- Go\n%s", f, want, buf.String())
 		}
 	}
 }
@@ -81,7 +81,7 @@ func TestSimulationMatchesGravi(t *testing.T) {
 			}
 		}
 		if got != want {
-			t.Errorf("%s: marble trace differs from gravi\n--- gravi\n%s--- knikkerbaan\n%s", f, want, got)
+			t.Errorf("%s: marble trace differs from gravi\n--- gravi (Perl)\n%s--- Go\n%s", f, want, got)
 		}
 	}
 }
@@ -105,7 +105,7 @@ func TestInstructionsMatchGravi(t *testing.T) {
 			got = strings.Join(strings.SplitAfter(got, "\n")[:n], "")
 		}
 		if got != want {
-			t.Errorf("%s: instructions differ from gravi\n--- gravi\n%s--- knikkerbaan\n%s", f, want, got)
+			t.Errorf("%s: instructions differ from gravi\n--- gravi (Perl)\n%s--- Go\n%s", f, want, got)
 		}
 	}
 }
@@ -125,7 +125,7 @@ func TestCountsMatchGravi(t *testing.T) {
 		}
 		_ = re
 		if got != want {
-			t.Errorf("%s: counts differ from gravi\n--- gravi\n%s--- knikkerbaan\n%s", f, want, got)
+			t.Errorf("%s: counts differ from gravi\n--- gravi (Perl)\n%s--- Go\n%s", f, want, got)
 		}
 	}
 }

@@ -6,7 +6,7 @@ diff -ru a/lib/Game/MarbleRun/Draw.pm b/lib/Game/MarbleRun/Draw.pm
  	}
  	# display the balls which have not moved
 -	for my $t_id (grep {$self->{tiles}{$_}[7] and $self->{tiles}{$_}[7] =~ /o/}
-+	# KNIKKERBAAN FIX: deterministic order (tile id) instead of hash order
++	# GO PORT FIX: deterministic order (tile id) instead of hash order
 +	for my $t_id (sort { (($a =~ /^\d+$/) ? $a : 9e9) <=> (($b =~ /^\d+$/) ? $b : 9e9) or $a cmp $b }
 +		grep {$self->{tiles}{$_}[7] and $self->{tiles}{$_}[7] =~ /o/}
  		keys %{$self->{tiles}}) {
@@ -19,7 +19,7 @@ diff -ru a/lib/Game/MarbleRun/Store.pm b/lib/Game/MarbleRun/Store.pm
  				# special case for walls
  				if ($r->[2] =~ /x[sml]/) {
  					my $ind = $data->[$i];
-+					# KNIKKERBAAN FIX: pick the pillar at the height of the start pillar
++					# GO PORT FIX: pick the pillar at the height of the start pillar
  					if ($ind->[1] =~ /^x?L/ and abs($z + 14 - $ind->[4]) <= 1) {
 -						$r->[5] =$ind->[0];
 -						$z_to = [[$i, $ind->[4] + 14]];
@@ -42,7 +42,7 @@ diff -ru a/lib/Game/MarbleRun.pm b/lib/Game/MarbleRun.pm
  				} elsif ($sym =~ /^[US]$|^xD/) {
 -					# random orientation of lever is (tunnel)switch and dipper
 -					$detail = int rand(2) ? '+' : '-';
-+					# KNIKKERBAAN FIX: lever in middle position instead of a random one
++					# GO PORT FIX: lever in middle position instead of a random one
 +					$detail = '';
  				}
  				undef $tdir if $sym eq '+';

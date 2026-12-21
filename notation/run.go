@@ -2,12 +2,11 @@ package notation
 
 import (
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 
-	"github.com/robinvdvleuten/knikkerbaan/catalog"
-	"github.com/robinvdvleuten/knikkerbaan/internal/perl"
+	"github.com/robinvdvleuten/gravi/catalog"
+	"github.com/robinvdvleuten/gravi/internal/perl"
 )
 
 // Tile is a placed element: a tile, height tile, pillar, balcony or level.
@@ -74,11 +73,6 @@ func ParseFile(name string) (*Result, error) {
 	}
 	return Parse(string(b), name), nil
 }
-
-var reMaterial = regexp.MustCompile(`(?mi)(^|;)\s*\d+\s*x?\s+(XXL|Starter Set|Starter)`)
-
-// IsMaterial reports whether content describes owned material instead of a run.
-func IsMaterial(content string) bool { return reMaterial.MatchString(content) }
 
 // Parse parses run notation; fname is used in messages like gravi does.
 func Parse(content, fname string) (res *Result) {
