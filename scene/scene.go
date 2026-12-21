@@ -84,11 +84,13 @@ func Build(run *notation.Run, s *sim.Sim) []Shape {
 
 	// ground: one slab under all base plates
 	x0, z0 := Center(1, 1)
-	x1, z1 := Center(run.SizeX, run.SizeY)
-	zc := (z0 + z1 + Flat/2) / 2
+	cols, rows := run.Board()
+	x1, _ := Center(cols, 1)
+	_, z1 := Center(1, rows) // the odd columns fit on the plates, the even ones stick out
+	zc := (z0 + z1) / 2
 	out = append(out, Shape{Name: "base plates", Kind: Ground,
 		A: [3]float64{x0 - side, -Unit / 2, zc}, B: [3]float64{x1 + side, -Unit / 2, zc},
-		Thick: Unit, Width: z1 - z0 + 1.5*Flat})
+		Thick: Unit, Width: z1 - z0 + Flat})
 
 	byID := map[int]notation.Tile{}
 	for i, t := range run.Tiles {

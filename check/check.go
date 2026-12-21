@@ -60,6 +60,7 @@ var Assumptions = []string{
 	"a marble from the launch pad can climb at most 2 units above the pad, from a catcher 1 unit",
 	"room under a level for a magnetic cannon: at least 6 units",
 	"a board has no more empty base plates than base plates with tiles",
+	"the last row of the even columns is only half on the base plates",
 	"a marble rolls at most 4 positions on one height before it drops, 7 on its last stretch",
 	"the first bend after a magnetic cannon must be the wide track of a curve",
 }
@@ -245,6 +246,24 @@ func (c *checker) splashes() {
 	}
 }
 
+// edges finds tiles on half a position: in the even columns the last row of
+// the lowest base plates is cut in half, so a tile there hangs over the edge.
+// None of gravi's tested runs has one.
+func (c *checker) edges() {
+	seen := map[[2]int]bool{}
+	for _, t := range c.run.Tiles {
+		p := [2]int{t.X, t.Y}
+		if t.Level != 0 || t.Elem == "B" || t.Elem == "E" || seen[p] { // balconies hang on walls
+			continue
+		}
+		if upper, lower := c.run.OnBoard(t.X, t.Y); upper != lower {
+			seen[p] = true
+			c.add(Warning, "edge", t.X, t.Y, "%s at %s hangs over the edge of the base plates: there is only half a position; move the run or add a base plate",
+				catalog.Label(t.Elem), c.pos(t.X, t.Y))
+		}
+	}
+}
+
 // plates finds a board with more empty base plates than plates with tiles:
 // a typo in a position or a base plate line ("_ 1 2112") puts tiles far from
 // the rest, and the pictures and booklets grow with the board.
@@ -317,7 +336,7 @@ func (s Severity) String() string {
 // Finding is a problem found in a run.
 type Finding struct {
 	Severity Severity
-	Code     string // uphill, rail-height, collision, headroom, step, flat, cannon, splash, board
+	Code     string // uphill, rail-height, collision, headroom, step, flat, cannon, splash, board, edge
 	X, Y     int
 	Message  string
 }
@@ -365,6 +384,7 @@ func Run(run *notation.Run, s *sim.Sim, relative bool) []Finding {
 	}
 	c.splashes()
 	c.plates()
+	c.edges()
 	sort.SliceStable(c.out, func(i, j int) bool { return c.out[i].Severity > c.out[j].Severity })
 	return c.out
 }

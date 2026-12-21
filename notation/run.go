@@ -53,7 +53,49 @@ type Run struct {
 	Marbles                    []Marble
 	Excludes                   []Exclude
 	Comments                   []Comment
-	SizeX, SizeY, Layers       int
+	SizeX, SizeY, Layers       int // farthest tile and highest level; see Plates for the board
+}
+
+// Positions on one base plate.
+const (
+	PlateCols = 6
+	PlateRows = 5
+)
+
+// Plates returns how many base plates the board is wide and high. The board
+// always ends at the edge of a plate, not at the farthest tile.
+func (r *Run) Plates() (x, y int) {
+	return (r.SizeX + PlateCols - 1) / PlateCols, (r.SizeY + PlateRows - 1) / PlateRows
+}
+
+// Board returns the columns and rows of positions on all base plates.
+func (r *Run) Board() (cols, rows int) {
+	x, y := r.Plates()
+	return x * PlateCols, y * PlateRows
+}
+
+// OnBoard tells which halves of position (x, y) lie on a base plate. The edge
+// between two plates runs through the last position of the even columns: the
+// plate above has its upper half and the plate below its lower half.
+func (r *Run) OnBoard(x, y int) (upper, lower bool) {
+	bx, by := r.Plates()
+	plate := func(px, py int) bool {
+		if px < 1 || py < 1 || px > bx || py > by {
+			return false
+		}
+		for _, e := range r.Excludes {
+			if e.X == px && e.Y == py {
+				return false
+			}
+		}
+		return true
+	}
+	px, py := (x+PlateCols-1)/PlateCols, (y+PlateRows-1)/PlateRows
+	upper = plate(px, py)
+	if x%2 == 0 && y%PlateRows == 0 {
+		return upper, plate(px, py+1)
+	}
+	return upper, upper
 }
 
 // Result is the outcome of parsing a run.

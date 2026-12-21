@@ -55,8 +55,7 @@ func Needed(run *notation.Run) Counts {
 
 // BasePlates returns the number of base plates the run covers.
 func BasePlates(run *notation.Run) int {
-	bx := (run.SizeX + 5) / 6
-	by := (run.SizeY + 4) / 5
+	bx, by := run.Plates()
 	return bx*by - len(run.Excludes)
 }
 

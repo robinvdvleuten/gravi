@@ -234,13 +234,12 @@ func render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Sty
 	}
 	// room for the position labels
 	if run != nil {
-		for x := 0; x <= run.SizeX; x++ {
-			cx, cz := scene.Center(x, 0)
-			grow([3]float64{cx, 0, cz})
+		cols, rows := run.Board()
+		for x := 0; x <= cols; x++ {
+			grow(labelAt(x, 0))
 		}
-		for y := 0; y <= run.SizeY; y++ {
-			cx, cz := scene.Center(0, y)
-			grow([3]float64{cx, 0, cz})
+		for y := 0; y <= rows; y++ {
+			grow(labelAt(0, y))
 		}
 	}
 	scale := (width - 2*margin) / (maxX - minX)
@@ -325,7 +324,7 @@ func render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Sty
 			pc.cells(run)
 		}
 	}
-	pc.badges(shapes, style)
+	pc.badges(run, shapes, style)
 	if run != nil {
 		pc.labels(run) // last, so tiles at the back do not hide them
 	}
@@ -357,48 +356,59 @@ func levelInside(shapes []scene.Shape, s *scene.Shape) func(k int) bool {
 }
 
 // cells draws the positions on the base plates like the plates look: a white
-// hole in a gray or green ring, and a line between plates.
+// hole in a gray or green ring, and a line between plates. In the even columns
+// that line runs through the holes, which are cut in half at the outer edge.
 func (pc *picture) cells(run *notation.Run) {
 	root := pc.doc.Doc.Root
-	excluded := map[[2]int]bool{}
-	for _, e := range run.Excludes {
-		excluded[[2]int{e.X, e.Y}] = true
-	}
-	g := root.Add("g", draw.Attrs{"stroke": "none"})
+	rings := root.Add("g", draw.Attrs{"stroke": "none"})
+	lines := root.Add("g", draw.Attrs{"stroke": "#8c8c8c", "stroke-width": "1"})
+	holes := root.Add("g", draw.Attrs{"fill": "white", "stroke": "#a8a8a8", "stroke-width": "0.6"})
 	side := scene.Side()
-	for x := 1; x <= run.SizeX; x++ {
-		for y := 1; y <= run.SizeY; y++ {
-			if excluded[[2]int{(x + 5) / 6, (y + 4) / 5}] {
+	cols, rows := run.Board()
+	for x := 1; x <= cols; x++ {
+		for y := 0; y <= rows; y++ {
+			upper, lower := run.OnBoard(x, y)
+			if !upper && !lower {
 				continue
 			}
 			cx, cz := scene.Center(x, y)
+			// the part of a hexagon that is on a plate
+			part := func(radius float64) string {
+				pts := hexagon(cx, cz, radius, 0)
+				for i := range pts {
+					if !upper {
+						pts[i][2] = math.Max(pts[i][2], cz)
+					}
+					if !lower {
+						pts[i][2] = math.Min(pts[i][2], cz)
+					}
+				}
+				return pc.points(pts)
+			}
 			ring := "#d0d0d0"
 			if draw.Green(x, y) {
 				ring = "#b8d45a"
 			}
-			g.Add("polygon", draw.Attrs{"points": pc.points(hexagon(cx, cz, side*0.9, 0)), "fill": ring})
-			g.Add("polygon", draw.Attrs{"points": pc.points(hexagon(cx, cz, side*0.55, 0)), "fill": "white",
-				"stroke": "#a8a8a8", "stroke-width": "0.6"})
+			rings.Add("polygon", draw.Attrs{"points": part(side * 0.9), "fill": ring})
+			holes.Add("polygon", draw.Attrs{"points": part(side * 0.55)})
 		}
 	}
-	// lines between the plates
-	lines := root.Add("g", draw.Attrs{"stroke": "#8c8c8c", "stroke-width": "1"})
 	x0, z0 := scene.Center(1, 1)
-	x1, _ := scene.Center(run.SizeX, 1)
-	_, z1 := scene.Center(2, run.SizeY)
+	x1, _ := scene.Center(cols, 1)
+	_, z1 := scene.Center(1, rows)
 	x0, x1, z0, z1 = x0-side, x1+side, z0-scene.Flat/2, z1+scene.Flat/2
 	line := func(a, b [3]float64) {
 		ax, ay := pc.pt(a)
 		bx, by := pc.pt(b)
 		lines.Add("line", draw.Attrs{"x1": f(ax), "y1": f(ay), "x2": f(bx), "y2": f(by)})
 	}
-	for p := 6; p < run.SizeX; p += 6 {
+	for p := notation.PlateCols; p < cols; p += notation.PlateCols {
 		a, _ := scene.Center(p, 1)
 		b, _ := scene.Center(p+1, 1)
 		line([3]float64{(a + b) / 2, 0, z0}, [3]float64{(a + b) / 2, 0, z1})
 	}
-	for q := 5; q < run.SizeY; q += 5 {
-		z := scene.Flat * (float64(q) + 0.75) // between rows q and q+1, odd and even columns averaged
+	for q := notation.PlateRows; q < rows; q += notation.PlateRows {
+		_, z := scene.Center(2, q)
 		line([3]float64{x0, 0, z}, [3]float64{x1, 0, z})
 	}
 }
@@ -408,7 +418,7 @@ const badgeW, badgeH = 34.0, 22.0
 
 // badges writes at the foot of every new tower how many large height tiles
 // (a gray badge) and small ones (a black badge) it has.
-func (pc *picture) badges(shapes []scene.Shape, style func(scene.Shape) Style) {
+func (pc *picture) badges(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Style) {
 	type key struct{ x, y, level int }
 	type tower struct {
 		large, small, pillars int
@@ -454,6 +464,20 @@ func (pc *picture) badges(shapes []scene.Shape, style func(scene.Shape) Style) {
 			}
 		}
 		placed = append(placed, b)
+	}
+	// the position labels too: they are what one counts by
+	if run != nil {
+		keep := func(x, y int) {
+			px, py := pc.pt(labelAt(x, y))
+			placed = append(placed, [4]float64{px - 6, py - 8, px + 6, py + 8})
+		}
+		cols, rows := run.Board()
+		for x := 1; x <= cols; x++ {
+			keep(x, 0)
+		}
+		for y := 1; y <= rows; y++ {
+			keep(0, y)
+		}
 	}
 	free := func(x, y float64) bool {
 		for _, o := range placed {
@@ -526,18 +550,26 @@ func (pc *picture) badges(shapes []scene.Shape, style func(scene.Shape) Style) {
 
 func f(v float64) string { return fmt.Sprintf("%.1f", v) }
 
+// labelAt is the place of a label: a row label (x is 0) is level with the
+// position in column 1, and the column labels (y is 0) are on one line.
+func labelAt(x, y int) [3]float64 {
+	cx, _ := scene.Center(x, 1)
+	_, cz := scene.Center(1, y)
+	return [3]float64{cx, 0, cz}
+}
+
 // labels writes the column and row labels of the positions.
 func (pc *picture) labels(run *notation.Run) {
 	t := pc.doc.Doc.Root.Add("g", draw.Attrs{"font-family": "Arial, sans-serif", "font-size": "15", "fill": "#555", "text-anchor": "middle"})
 	label := func(x, y int, s string) {
-		cx, cz := scene.Center(x, y)
-		px, py := pc.pt([3]float64{cx, 0, cz})
+		px, py := pc.pt(labelAt(x, y))
 		t.Add("text", draw.Attrs{"x": fmt.Sprintf("%.1f", px), "y": fmt.Sprintf("%.1f", py+4)}).CData(s)
 	}
-	for x := 1; x <= run.SizeX; x++ {
+	cols, rows := run.Board()
+	for x := 1; x <= cols; x++ {
 		label(x, 0, hexgrid.Chr(x))
 	}
-	for y := 1; y <= run.SizeY; y++ {
+	for y := 1; y <= rows; y++ {
 		label(0, y, hexgrid.Chr(y))
 	}
 }

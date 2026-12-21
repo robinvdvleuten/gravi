@@ -55,9 +55,8 @@ func Render(run *notation.Run, opts Options) ([]File, error) {
 // CanvasFor creates a canvas sized for the base plates of run, as gravi
 // sizes its pictures.
 func CanvasFor(run *notation.Run, relative bool) *Canvas {
-	bx := float64((run.SizeX + 5) / 6)
-	by := float64((run.SizeY + 4) / 5)
-	pw, ph := 800.0, by/(bx+0.2)*800.0
+	bx, by := run.Plates()
+	pw, ph := 800.0, float64(by)/(float64(bx)+0.2)*800.0
 	if ph > 600 {
 		pw *= 600 / ph
 		ph = 600

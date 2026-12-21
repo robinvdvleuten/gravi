@@ -107,7 +107,9 @@ Besides gravi's own checks of the notation and the marble paths,
 * a sharp bend as the first bend after a magnetic cannon: the marble comes
   out so fast that only the wide track of a curve holds it.
 * a board with more empty base plates than plates with tiles: usually a typo
-  in a position or a base plate line, which makes pictures and booklets huge.
+  in a position or a base plate line, which makes pictures and booklets huge;
+* a tile in the last row of an even column: the base plates have only half a
+  position there, so the tile hangs over the edge.
 
 With `-v` it also shows the assumptions behind these checks.
 

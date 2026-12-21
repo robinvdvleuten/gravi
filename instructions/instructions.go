@@ -105,8 +105,7 @@ func (o *writer) say(s string) { fmt.Fprintln(o.w, s) }
 // Write writes the building instructions of run to w.
 func Write(w io.Writer, run *notation.Run, opts Options) error {
 	o := &writer{w: w, relative: opts.Relative}
-	bx := (run.SizeX + 5) / 6
-	by := (run.SizeY + 4) / 5
+	bx, by := run.Plates()
 	if bx == 0 || by == 0 {
 		return fmt.Errorf("unknown board size")
 	}

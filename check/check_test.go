@@ -121,6 +121,16 @@ func TestFarBasePlate(t *testing.T) {
 	}
 }
 
+// Row 5 is cut in half in column 2, but not in column 1. A tile below makes
+// the board one plate higher, which gives the position its other half.
+func TestHalfPosition(t *testing.T) {
+	for run, want := range map[string]int{"52 Za": 1, "51 Za": 0, "52 Za\n61 Za": 0} {
+		if n := codes(t, "edge\n"+run+"\n")["edge"]; n != want {
+			t.Errorf("%q: %d tiles on half a position reported, want %d", run, n, want)
+		}
+	}
+}
+
 func TestCannonHeadroom(t *testing.T) {
 	// level 1 on stacks of 3 large tiles: 5 units above a cannon on a small tile
 	for _, x := range check.Run(parse(t, "room\n24 3\n44 3\n35 3\n33 +Mb\nLevel 1\n34 ^\n"), nil, false) {
