@@ -72,13 +72,6 @@ func Center(x, y int) (float64, float64) {
 	return 1.5 * Side() * float64(x), cz
 }
 
-func name(sym string) string {
-	if n, ok := catalog.Name(sym); ok {
-		return n
-	}
-	return sym
-}
-
 // Build returns the shapes of run. With a simulation (already run) the marble
 // paths are included.
 func Build(run *notation.Run, s *sim.Sim) []Shape {
@@ -122,9 +115,9 @@ func Build(run *notation.Run, s *sim.Sim) []Shape {
 					Level, tp, p[0], p[1], z-1, z, 1)
 			}
 		case notation.IsHeight(t.Elem):
-			block(fmt.Sprintf("%s %s z%d", pos, name(t.Elem), t.Z), Height, tp, t.X, t.Y, z-notation.HeightOf(t.Elem), z, 0.95)
+			block(fmt.Sprintf("%s %s z%d", pos, catalog.Label(t.Elem), t.Z), Height, tp, t.X, t.Y, z-notation.HeightOf(t.Elem), z, 0.95)
 		default:
-			block(fmt.Sprintf("%s %s z%d", pos, name(t.Elem), t.Z), Tile, tp, t.X, t.Y, z, z+check.TileHeight, 0.9)
+			block(fmt.Sprintf("%s %s z%d", pos, catalog.Label(t.Elem), t.Z), Tile, tp, t.X, t.Y, z, z+check.TileHeight, 0.9)
 		}
 	}
 
@@ -143,7 +136,7 @@ func Build(run *notation.Run, s *sim.Sim) []Shape {
 		ax, az := Center(t1.X, t1.Y)
 		bx, bz := Center(t2.X, t2.Y)
 		// lowered by half its thickness: the top of the bar is the track
-		out = append(out, Shape{Name: fmt.Sprintf("%s from %s to %s", name(r.Elem),
+		out = append(out, Shape{Name: fmt.Sprintf("%s from %s to %s", catalog.Label(r.Elem),
 			hexgrid.Num2Pos(t1.X, t1.Y, false, false), hexgrid.Num2Pos(t2.X, t2.Y, false, false)),
 			Kind: Rail, ID: i,
 			A:     [3]float64{ax, (h1 + check.TileHeight - 0.5) * Unit, az},

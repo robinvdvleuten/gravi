@@ -172,7 +172,9 @@ func (a *app) check(files []string) error {
 	for _, f := range files {
 		res, err := notation.ParseFile(f)
 		if err != nil {
-			return err
+			fmt.Fprintln(a.out, "error:", err)
+			failed++
+			continue
 		}
 		if !a.o.quiet {
 			for _, l := range res.Info {
@@ -192,7 +194,11 @@ func (a *app) check(files []string) error {
 			bad := false
 			for _, st := range s.Stops {
 				fmt.Fprintf(a.out, "error: marble %d (%s) stops after %s: nothing at %s\n", st.Marble,
-					catalog.Colors[st.Color], tileName(st.Tile), hexgrid.Num2Pos(st.X, st.Y, a.o.relative, false))
+					catalog.Colors[st.Color], catalog.Label(st.Tile), hexgrid.Num2Pos(st.X, st.Y, a.o.relative, false))
+				bad = true
+			}
+			for _, id := range s.Endless {
+				fmt.Fprintf(a.out, "error: marble %d keeps rolling in a loop: still moving after %d moves\n", id, sim.MaxMoves)
 				bad = true
 			}
 			findings := check.Run(res.Run, s, a.o.relative)
@@ -222,14 +228,6 @@ func (a *app) check(files []string) error {
 		return fmt.Errorf("%d of %d runs have problems", failed, len(files))
 	}
 	return nil
-}
-
-func tileName(sym string) string {
-	n, ok := catalog.Name(sym)
-	if !ok {
-		return sym
-	}
-	return n
 }
 
 func (a *app) show(args []string) error {
@@ -331,7 +329,7 @@ func (a *app) printCount(r *notation.Run) error {
 		fmt.Fprintf(a.out, "\t%s\n", n)
 	}
 	for _, k := range cmp.Missing.Keys() {
-		fmt.Fprintf(a.out, "\tmissing: %d x %s\n", cmp.Missing[k], tileName(k))
+		fmt.Fprintf(a.out, "\tmissing: %d x %s\n", cmp.Missing[k], catalog.Label(k))
 	}
 	return nil
 }
@@ -358,7 +356,7 @@ func printItems(w io.Writer, c inventory.Counts, byCount bool) {
 		sort.SliceStable(keys, func(i, j int) bool { return c[keys[i]] > c[keys[j]] })
 	}
 	for _, k := range keys {
-		fmt.Fprintf(w, "%3d %3s %s\n", c[k], k, tileName(k))
+		fmt.Fprintf(w, "%3d %3s %s\n", c[k], k, catalog.Label(k))
 	}
 }
 
@@ -381,6 +379,10 @@ func (a *app) simulate(args []string) error {
 	for _, st := range s.Stops {
 		stops[st.Marble] = st
 	}
+	endless := map[int]bool{}
+	for _, id := range s.Endless {
+		endless[id] = true
+	}
 	problems := 0
 	for id, path := range s.Paths {
 		if len(path) == 0 {
@@ -394,35 +396,29 @@ func (a *app) simulate(args []string) error {
 			}
 		}
 		first, last := path[0], path[len(path)-1]
-		tiles := 0
-		for _, p := range path {
-			if _, isTile := catalog.Rules[p.Sym]; isTile && !isRail(p.Sym) {
-				tiles++
-			}
-		}
-		fmt.Fprintf(a.out, "Marble %d (%s) from %s at %s: ", id, color, tileName(first.Sym), pos(first.X, first.Y))
+		fmt.Fprintf(a.out, "Marble %d (%s) from %s at %s: ", id, color, catalog.Label(first.Sym), pos(first.X, first.Y))
 		if st, ok := stops[id]; ok {
 			problems++
-			fmt.Fprintf(a.out, "stops after %s at %s, nothing to roll on at %s\n", tileName(last.Sym), pos(last.X, last.Y), pos(st.X, st.Y))
+			fmt.Fprintf(a.out, "stops after %s at %s, nothing to roll on at %s\n", catalog.Label(last.Sym), pos(last.X, last.Y), pos(st.X, st.Y))
 			continue
 		}
-		fmt.Fprintf(a.out, "ends on %s at %s after %s time units\n", tileName(last.Sym), pos(last.X, last.Y), strconv.FormatFloat(last.Time, 'f', 1, 64))
+		if endless[id] {
+			problems++
+			fmt.Fprintf(a.out, "keeps rolling in a loop, still moving after %d moves\n", sim.MaxMoves)
+			continue
+		}
+		fmt.Fprintf(a.out, "ends on %s at %s after %s time units\n", catalog.Label(last.Sym), pos(last.X, last.Y), strconv.FormatFloat(last.Time, 'f', 1, 64))
 	}
 	for _, m := range s.Initial {
 		if !moved[m.ID] {
 			t := s.Tiles()[m.Tile]
-			fmt.Fprintf(a.out, "Marble %d (%s) stays on %s at %s\n", m.ID, catalog.Colors[m.Color], tileName(t.Sym), pos(t.X, t.Y))
+			fmt.Fprintf(a.out, "Marble %d (%s) stays on %s at %s\n", m.ID, catalog.Colors[m.Color], catalog.Label(t.Sym), pos(t.X, t.Y))
 		}
 	}
 	if problems > 0 {
-		return fmt.Errorf("%d marbles stop before an end point", problems)
+		return fmt.Errorf("%d marbles do not reach an end point", problems)
 	}
 	return nil
-}
-
-func isRail(sym string) bool {
-	_, ok := catalog.Rails[sym]
-	return ok && sym != "e"
 }
 
 func (a *app) elements(args []string) error {
@@ -471,7 +467,7 @@ func (a *app) sets(args []string) error {
 			c := append([]catalog.Count(nil), s.Contents...)
 			sort.SliceStable(c, func(i, j int) bool { return c[i].N > c[j].N })
 			for _, x := range c {
-				fmt.Fprintf(a.out, "   %3d x %s\n", x.N, tileName(x.Sym))
+				fmt.Fprintf(a.out, "   %3d x %s\n", x.N, catalog.Label(x.Sym))
 			}
 		}
 	}

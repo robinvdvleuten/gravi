@@ -101,6 +101,15 @@ func TestSplashSides(t *testing.T) {
 	}
 }
 
+// The cannon shoots its marble along a long rail into the narrow track of
+// the curve at 61. The examples, which pass, take the wide track instead.
+func TestSharpBendAfterCannon(t *testing.T) {
+	run := "cannon\n86 1Af of\n85 1Mf lf oSf oSf\n61 2Cb ld\na1 1Cf sb\n93 1Ce sc\na5 1Cb\n96 1Za\n"
+	if n := codes(t, run)["cannon"]; n != 1 {
+		t.Errorf("%d sharp bends after the cannon reported, want 1", n)
+	}
+}
+
 func TestCannonHeadroom(t *testing.T) {
 	// level 1 on stacks of 3 large tiles: 5 units above a cannon on a small tile
 	for _, x := range check.Run(parse(t, "room\n24 3\n44 3\n35 3\n33 +Mb\nLevel 1\n34 ^\n"), nil, false) {

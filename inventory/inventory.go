@@ -105,13 +105,6 @@ type Comparison struct {
 	Notes   []string // substitutions made (small tiles for large ones, ...)
 }
 
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
 // Compare checks whether the owned elements suffice. Two small height tiles
 // can replace a large one, an unused tunnel pillar a pillar, and without walls
 // a pillar can be built from 7 large height tiles (or 14 small ones).
@@ -198,6 +191,9 @@ var (
 	reMatLine  = regexp.MustCompile(`(-?\d+)\s*x?\s+(.*)`)
 	reElemSym  = regexp.MustCompile(`^x?.$`)
 	reMatSplit = regexp.MustCompile(`[\n;]`)
+	reDigit    = regexp.MustCompile(`\d`)
+	reOwner    = regexp.MustCompile(`(?i)^\s*owner:?\s+`)
+	reMainMark = regexp.MustCompile(`\s*\*\s*`)
 )
 
 // ParseMaterial parses material notation (gravi's parse_material):
@@ -223,11 +219,11 @@ func ParseMaterial(content string) (*Material, []string) {
 				continue
 			}
 		}
-		if first && !regexp.MustCompile(`\d`).MatchString(line) {
-			s := regexp.MustCompile(`(?i)^\s*owner:?\s+`).ReplaceAllString(line, "")
+		if first && !reDigit.MatchString(line) {
+			s := reOwner.ReplaceAllString(line, "")
 			if strings.Contains(s, "*") {
 				m.Main = true
-				s = regexp.MustCompile(`\s*\*\s*`).ReplaceAllString(s, "")
+				s = reMainMark.ReplaceAllString(s, "")
 			}
 			m.Owner = strings.TrimSpace(s)
 			m.Comment = comment

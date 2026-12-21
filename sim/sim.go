@@ -91,9 +91,9 @@ type Sim struct {
 	rails   []*rail
 	rules   map[string][]catalog.Rule
 	ticks   float64
-	debug   func(string)
 	Paths   [][]Point // per marble
 	Stops   []Event
+	Endless []int // marbles still rolling after MaxMoves moves, as in a closed loop
 	Initial []InitialMarble
 	trace   []traceLine
 }
@@ -186,16 +186,10 @@ func New(run *notation.Run) *Sim {
 	return s
 }
 
-// SetDebug installs a function receiving gravi-style debug lines.
-func (s *Sim) SetDebug(f func(string)) { s.debug = f }
-
 func (s *Sim) say(marbleID int, format string, a ...interface{}) {
 	line := fmt.Sprintf(format, a...)
 	if marbleID >= 0 {
 		s.trace = append(s.trace, traceLine{marbleID, line})
-	}
-	if s.debug != nil {
-		s.debug(line)
 	}
 }
 
@@ -356,13 +350,24 @@ func (s *Sim) getMovingMarbles(marbles []*marble) []*marble {
 	return marbles
 }
 
-// Run moves all marbles until none can move any more (gravi's move_marbles).
+// MaxMoves ends a simulation whose marbles keep rolling, as in a closed loop
+// of curves, where gravi would run forever.
+const MaxMoves = 100000
+
+// Run moves all marbles until none can move any more (gravi's move_marbles),
+// or until MaxMoves moves were made.
 func (s *Sim) Run() {
 	var marbles []*marble
 	s.ticks = 0
-	for {
+	for moves := 0; ; moves++ {
 		marbles = s.getMovingMarbles(marbles)
 		if len(marbles) == 0 {
+			break
+		}
+		if moves == MaxMoves {
+			for _, m := range marbles {
+				s.Endless = append(s.Endless, m.id)
+			}
 			break
 		}
 		m := marbles[0]

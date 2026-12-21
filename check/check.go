@@ -13,7 +13,6 @@ import (
 	"fmt"
 	"math"
 	"sort"
-	"strconv"
 
 	"github.com/robinvdvleuten/gravi/catalog"
 	"github.com/robinvdvleuten/gravi/hexgrid"
@@ -93,16 +92,13 @@ func (c *checker) energy(s *sim.Sim) {
 			if pt.Z <= from.Z {
 				continue
 			}
-			color := ""
-			if id < len(c.run.Marbles) {
-				color = catalog.Colors[c.run.Marbles[id].Color] + " "
-			}
+			color := c.color(id)
 			if pt.Z > limit {
 				c.add(Error, "uphill", from.X, from.Y, "%smarble %d: %s from %s (height %s) to %s (height %s) goes up higher than the marble can come (at most %s)",
-					color, id, name(pt.Sym), c.pos(from.X, from.Y), perl.FmtNum(from.Z), c.pos(pt.X, pt.Y), perl.FmtNum(pt.Z), perl.FmtNum(limit))
+					color, id, catalog.Label(pt.Sym), c.pos(from.X, from.Y), perl.FmtNum(from.Z), c.pos(pt.X, pt.Y), perl.FmtNum(pt.Z), perl.FmtNum(limit))
 			} else {
 				c.add(Info, "uphill", from.X, from.Y, "%smarble %d: %s from %s rolls %s units up to %s; it needs enough speed",
-					color, id, name(pt.Sym), c.pos(from.X, from.Y), perl.FmtNum(pt.Z-from.Z), c.pos(pt.X, pt.Y))
+					color, id, catalog.Label(pt.Sym), c.pos(from.X, from.Y), perl.FmtNum(pt.Z-from.Z), c.pos(pt.X, pt.Y))
 			}
 		}
 	}
@@ -135,7 +131,7 @@ func (c *checker) steps(s *sim.Sim) {
 			}
 			seen[k] = true
 			c.add(Warning, "step", from.X, from.Y, "%s at %s (height %s) and %s at %s (height %s) are not equally high; use a rail between them",
-				name(from.Sym), c.pos(from.X, from.Y), perl.FmtNum(from.Z), name(to.Sym), c.pos(to.X, to.Y), perl.FmtNum(to.Z))
+				catalog.Label(from.Sym), c.pos(from.X, from.Y), perl.FmtNum(from.Z), catalog.Label(to.Sym), c.pos(to.X, to.Y), perl.FmtNum(to.Z))
 		}
 	}
 }
@@ -328,13 +324,6 @@ func (c *checker) add(s Severity, code string, x, y int, format string, a ...int
 	c.out = append(c.out, Finding{s, code, x, y, fmt.Sprintf(format, a...)})
 }
 
-func name(sym string) string {
-	if n, ok := catalog.Name(sym); ok {
-		return n
-	}
-	return sym
-}
-
 // Run checks a run. The simulation (already run) tells in which direction
 // marbles use the rails; it may be nil.
 func Run(run *notation.Run, s *sim.Sim, relative bool) []Finding {
@@ -374,7 +363,7 @@ func (c *checker) rails() {
 		diff := math.Abs(z1 - z2)
 		if spec.ZMax > 0 && (diff < float64(spec.ZMin) || diff > float64(spec.ZMax)) {
 			c.add(Warning, "rail-height", t1.X, t1.Y, "%s from %s to %s has a height difference of %s units, outside its range %d..%d",
-				name(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), perl.FmtNum(diff), spec.ZMin, spec.ZMax)
+				catalog.Label(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), perl.FmtNum(diff), spec.ZMin, spec.ZMax)
 		}
 		if !straight[r.Elem] || spec.Length < 2 {
 			continue
@@ -397,8 +386,8 @@ func (c *checker) rails() {
 				}
 				if oTop > bottom && oBottom < top {
 					c.add(Error, "collision", x, y, "%s from %s to %s runs through %s at %s (rail at height %s, %s from %s to %s)",
-						name(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), name(o.Elem), c.pos(x, y),
-						perl.FmtNum(zr), name(o.Elem), perl.FmtNum(oBottom), perl.FmtNum(oTop))
+						catalog.Label(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), catalog.Label(o.Elem), c.pos(x, y),
+						perl.FmtNum(zr), catalog.Label(o.Elem), perl.FmtNum(oBottom), perl.FmtNum(oTop))
 					break
 				}
 			}
@@ -428,7 +417,7 @@ func (c *checker) headroom() {
 			if notation.IsHeight(t.Elem) {
 				if float64(t.Z) > plateBottom {
 					c.add(Error, "headroom", t.X, t.Y, "%s at %s reaches height %d, above the bottom of level %d (%s)",
-						name(t.Elem), c.pos(t.X, t.Y), t.Z, p.Level, perl.FmtNum(plateBottom))
+						catalog.Label(t.Elem), c.pos(t.X, t.Y), t.Z, p.Level, perl.FmtNum(plateBottom))
 				}
 				continue
 			}
@@ -444,19 +433,8 @@ func (c *checker) headroom() {
 			}
 			if room := plateBottom - float64(t.Z); room < need {
 				c.add(Warning, "headroom", t.X, t.Y, "%s at %s (height %d) has %s units of room under level %d; the tightest tested example has %s: check that a marble fits",
-					name(t.Elem), c.pos(t.X, t.Y), t.Z, perl.FmtNum(room), p.Level, perl.FmtNum(need))
+					catalog.Label(t.Elem), c.pos(t.X, t.Y), t.Z, perl.FmtNum(room), p.Level, perl.FmtNum(need))
 			}
 		}
 	}
 }
-
-// Summary formats findings for printing.
-func Summary(f []Finding) []string {
-	var out []string
-	for _, x := range f {
-		out = append(out, x.String())
-	}
-	return out
-}
-
-var _ = strconv.Itoa

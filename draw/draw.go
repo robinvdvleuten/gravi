@@ -250,8 +250,12 @@ func (c *Canvas) putText(posx, posy float64, text string, attrs Attrs, g *Elemen
 	}
 	a["x"] = n(pint(x))
 	a["y"] = n(pint(y))
-	g.Add("text", a).RawData(text)
+	g.Add("text", a).RawData(textEscaper.Replace(text))
 }
+
+// textEscaper escapes the characters XML does not allow in text. It leaves
+// other characters as they are, like gravi does with its direction arrows.
+var textEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 
 // Tile draws one element (gravi's draw_tile).
 func (c *Canvas) Tile(elem string, x, y, z int, orient, detail catalog.Val) {

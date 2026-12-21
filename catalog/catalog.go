@@ -78,6 +78,15 @@ func Name(sym string) (string, bool) {
 	return n, ok
 }
 
+// Label returns the English element name, or the symbol itself when it is
+// not known.
+func Label(sym string) string {
+	if n, ok := elemName[sym]; ok {
+		return n
+	}
+	return sym
+}
+
 // SetByName returns the set with the given (English) name.
 func SetByName(name string) (Set, bool) {
 	for _, s := range Sets {
