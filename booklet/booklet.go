@@ -212,6 +212,10 @@ func steps(units []*unit) []*step {
 // view draws the scene in 3D: the pieces of now in full, those of before
 // faded, and the marble paths when paths is set.
 func view(run *notation.Run, shapes []scene.Shape, before, now map[piece]bool, paths bool) template.HTML {
+	fresh := iso.New // a step shows icons of its towers; the whole run does not
+	if before == nil {
+		fresh = iso.Shown
+	}
 	return inline(iso.Render(run, shapes, func(s scene.Shape) iso.Style {
 		p := piece{s.Kind == scene.Rail, s.ID}
 		switch {
@@ -220,8 +224,10 @@ func view(run *notation.Run, shapes []scene.Shape, before, now map[piece]bool, p
 				return iso.Shown
 			}
 			return iso.Hidden
-		case s.Kind == scene.Ground, now[p]:
+		case s.Kind == scene.Ground:
 			return iso.Shown
+		case now[p]:
+			return fresh
 		case before[p]:
 			return iso.Faded
 		}
@@ -274,6 +280,26 @@ func inline(svg string) template.HTML {
 type part struct {
 	Count int
 	Name  string
+	Icon  template.HTML
+}
+
+// block draws a small hexagonal block with the given side height and colors.
+func block(side int, top, wall string) template.HTML {
+	return template.HTML(fmt.Sprintf(`<svg viewBox="0 0 32 24" aria-hidden="true">`+
+		`<polygon points="3,8 3,%d 9,%d 23,%d 29,%d 29,8" fill="%s" stroke="#333" stroke-width=".8"/>`+
+		`<polygon points="3,8 9,3 23,3 29,8 23,13 9,13" fill="%s" stroke="#333" stroke-width=".8"/></svg>`,
+		8+side, 13+side, 13+side, 8+side, wall, top))
+}
+
+// icons are pictures of the parts that are hard to tell apart by name.
+var icons = map[string]template.HTML{
+	"1": block(8, "#a5a6ab", "#7f8085"),
+	"+": block(4, "#4a4c52", "#2a2b2f"),
+	"^": template.HTML(`<svg viewBox="0 0 32 24" aria-hidden="true">` +
+		`<polygon points="2,12 9,3 23,3 30,12 23,21 9,21" fill="#cfe4f5" stroke="#6aa9d8"/>` +
+		`<polygon points="12,9 14,7 18,7 20,9 18,11 14,11" fill="white" stroke="#6aa9d8" stroke-width=".6"/>` +
+		`<polygon points="7,14 9,12 13,12 15,14 13,16 9,16" fill="white" stroke="#6aa9d8" stroke-width=".6"/>` +
+		`<polygon points="17,14 19,12 23,12 25,14 23,16 19,16" fill="white" stroke="#6aa9d8" stroke-width=".6"/></svg>`),
 }
 
 // partList names the counts like gravi's count command, with digit height
@@ -293,7 +319,7 @@ func partList(c inventory.Counts) []part {
 		if !ok {
 			name = k
 		}
-		out = append(out, part{n[k], name})
+		out = append(out, part{n[k], name, icons[k]})
 	}
 	return out
 }
@@ -351,7 +377,7 @@ func Write(w io.Writer, run *notation.Run, opts Options) error {
 	if len(r.header) > 1 {
 		p.Intro = r.header[1:] // the first line repeats the title
 	}
-	before := map[piece]bool{}
+	before := map[piece]bool{} // not nil, also for the first step
 	for i, s := range all {
 		title := map[string]string{"level": "Place the level", "tile": "Build", "rail": "Add the rails"}[s.kind]
 		p.Steps = append(p.Steps, pageStep{i + 1, title, view(run, shapes, before, s.pieces, false),
@@ -371,14 +397,16 @@ var tmpl = template.Must(template.New("booklet").Parse(`<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Title}}</title>
 <style>
-body { font-family: system-ui, sans-serif; color: #222; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+body { font-family: system-ui, sans-serif; color: #222; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; }
 h1 { margin-bottom: .25rem; }
 svg { width: 100%; height: auto; display: block; }
-.cover, .step { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start;
+.cover, .step { display: grid; grid-template-columns: 5fr 2fr; gap: 1.5rem; align-items: start;
   border-top: 2px solid #ddd; padding: 1.5rem 0; break-inside: avoid; }
 .parts { list-style: none; padding: 0; margin: 0; }
 .parts li { padding: .15rem 0; }
 .parts b { display: inline-block; min-width: 2.5rem; }
+.parts .icon { display: inline-block; width: 1.8rem; margin-right: .4rem; vertical-align: middle; }
+.parts .icon svg { width: 100%; }
 .number { font-size: 2.5rem; font-weight: 700; line-height: 1; }
 .lines { font-size: .85rem; color: #555; padding-left: 1rem; }
 .plan { margin-top: 1rem; }
@@ -394,8 +422,8 @@ svg { width: 100%; height: auto; display: block; }
 <div>
 <h2>Parts</h2>
 <ul class="parts">
-{{range .Parts}}<li><b>{{.Count}}×</b> {{.Name}}</li>
-{{end}}<li><b>{{.Plates}}×</b> Base Plate</li>
+{{range .Parts}}<li><span class="icon">{{.Icon}}</span><b>{{.Count}}×</b> {{.Name}}</li>
+{{end}}<li><span class="icon"></span><b>{{.Plates}}×</b> Base Plate</li>
 </ul>
 </div>
 </section>
@@ -405,7 +433,7 @@ svg { width: 100%; height: auto; display: block; }
 <div class="number">{{.Number}}</div>
 <h3>{{.Title}}</h3>
 {{if .Parts}}<ul class="parts">
-{{range .Parts}}<li><b>{{.Count}}×</b> {{.Name}}</li>
+{{range .Parts}}<li><span class="icon">{{.Icon}}</span><b>{{.Count}}×</b> {{.Name}}</li>
 {{end}}</ul>{{end}}
 <div class="plan">{{.Plan}}</div>
 <ul class="lines">

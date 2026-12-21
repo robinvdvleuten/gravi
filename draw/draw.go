@@ -118,6 +118,15 @@ func toPos(x, y int, dir string, length int) (int, int) {
 
 func m6(d int) int { return perl.Mod(d, 6) }
 
+// Green tells whether position (x, y) is a green position of a base plate;
+// the others are white.
+func Green(x, y int) bool {
+	if x%2 != 0 {
+		return y%5 == 1
+	}
+	return y%5 == 3
+}
+
 // Board draws the base plates with coordinate labels (gravi's board).
 func (c *Canvas) Board(boardY, boardX int, fill bool, excl [][2]int, text string) {
 	size := math.Trunc(math.Min(c.ScreenX/float64(6*boardX+1), c.ScreenY/float64(5*boardY+3)))
@@ -173,17 +182,14 @@ func (c *Canvas) Board(boardY, boardX int, fill bool, excl [][2]int, text string
 			for y := 0; y <= 5*boardY; y++ {
 				shape := 0
 				s := hgy[lay]
+				if Green(x, y) {
+					s = hgn[lay]
+				}
 				if x%2 != 0 {
 					if y == 0 {
 						continue
 					}
-					if y%5 == 1 {
-						s = hgn[lay]
-					}
 				} else {
-					if y%5 == 3 {
-						s = hgn[lay]
-					}
 					if y == 0 {
 						shape = 1
 					}

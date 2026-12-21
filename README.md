@@ -56,9 +56,12 @@ gravi count run.txt            # elements needed and missing
 `steps` writes the building instructions as one HTML page: a parts list,
 then numbered steps of at most four positions or rails, each with its parts, a
 3D picture and gravi's top view. In both pictures the earlier steps are faded.
-The 3D picture shows every height tile, so you can count them, and gravi's
-drawing of each tile on its top; tiles are hexagonal blocks there, like in the
-glTF scene. Print the page from the browser for a paper booklet.
+The 3D picture looks at the board from the front, shows the green and white
+positions of the base plates, every height tile, and gravi's drawing of each
+tile on its top; tiles are hexagonal blocks there, like in the glTF scene. At
+the foot of every new tower numbered badges tell how many large (gray) and
+small (black) height tiles it has, and the parts list shows those tiles as
+icons. Print the page from the browser for a paper booklet.
 
 `gravi -o run.gltf gltf run.txt` writes a 3D scene (glTF 2.0) that Blender,
 three.js and most model viewers open. Tiles and height stacks stand at their

@@ -1,10 +1,11 @@
-// Package iso draws a marble run in SVG as seen from the front, above and a
-// little to the side, like the pictures in a building booklet.
+// Package iso draws a marble run in SVG as seen from the front and above,
+// like the pictures in a building booklet.
 //
 // It draws the shapes of the scene package: the base plates with their
 // positions, height tiles one by one, tiles with gravi's top view drawing on
-// them, transparent levels, rails and marble paths. The projection is
-// orthographic and shapes are painted back to front.
+// them, transparent levels, rails and marble paths. New towers get numbered
+// badges with how many large (gray) and small (black) height tiles they have.
+// The projection is orthographic and shapes are painted back to front.
 package iso
 
 import (
@@ -27,13 +28,14 @@ const (
 	Hidden Style = iota
 	Faded
 	Shown
+	New // shown, and a tower it is part of gets badges with its height tiles
 )
 
 // Width is the width of a picture in pixels.
 const Width = 800.0
 
 const (
-	azimuth   = 25 * math.Pi / 180 // the board turned this much, its left side to the front
+	azimuth   = 0                  // the board turned this much, its left side to the front
 	elevation = 40 * math.Pi / 180 // the eye this much above the board
 	margin    = 24.0
 )
@@ -168,7 +170,7 @@ func boxFaces(a, b [3]float64, thick, width float64) []face {
 }
 
 var colors = map[scene.Kind]string{
-	scene.Ground: "#dfe4d6", scene.Tile: "#f4f4f4", scene.Height: "#8d929c",
+	scene.Ground: "#e6e6e6", scene.Tile: "#f4f4f4", scene.Height: "#8f9095",
 	scene.Level: "#a8d4f5", scene.Rail: "#3d6fcc",
 }
 
@@ -263,7 +265,7 @@ func Render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Sty
 				color := colors[s.Kind]
 				step := 2.0
 				if s.Elem != nil && notation.HeightOf(s.Elem.Elem) == 1 {
-					color, step = "#4f535c", 1
+					color, step = "#36383d", 1
 				}
 				for b := s.Bottom; b < s.Top-1e-9; b += step {
 					items = append(items, item{depth: d, bottom: b * u, shape: s, color: color,
@@ -303,6 +305,7 @@ func Render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Sty
 			pc.cells(run)
 		}
 	}
+	pc.badges(shapes, style)
 	pc.labels(run) // last, so tiles at the back do not hide them
 	return c.Doc.XML()
 }
@@ -331,21 +334,179 @@ func levelInside(shapes []scene.Shape, s *scene.Shape) func(k int) bool {
 	}
 }
 
-// cells draws the positions on the base plates.
+// cells draws the positions on the base plates like the plates look: a white
+// hole in a gray or green ring, and a line between plates.
 func (pc *picture) cells(run *notation.Run) {
-	g := pc.doc.Doc.Root.Add("g", draw.Attrs{"fill": "none", "stroke": "#b7bdaa", "stroke-width": "0.6"})
-	r := scene.Side() * 0.93
+	root := pc.doc.Doc.Root
+	excluded := map[[2]int]bool{}
+	for _, e := range run.Excludes {
+		excluded[[2]int{e.X, e.Y}] = true
+	}
+	g := root.Add("g", draw.Attrs{"stroke": "none"})
+	side := scene.Side()
 	for x := 1; x <= run.SizeX; x++ {
 		for y := 1; y <= run.SizeY; y++ {
+			if excluded[[2]int{(x + 5) / 6, (y + 4) / 5}] {
+				continue
+			}
 			cx, cz := scene.Center(x, y)
-			g.Add("polygon", draw.Attrs{"points": pc.points(hexagon(cx, cz, r, 0))})
+			ring := "#d0d0d0"
+			if draw.Green(x, y) {
+				ring = "#b8d45a"
+			}
+			g.Add("polygon", draw.Attrs{"points": pc.points(hexagon(cx, cz, side*0.9, 0)), "fill": ring})
+			g.Add("polygon", draw.Attrs{"points": pc.points(hexagon(cx, cz, side*0.55, 0)), "fill": "white",
+				"stroke": "#a8a8a8", "stroke-width": "0.6"})
+		}
+	}
+	// lines between the plates
+	lines := root.Add("g", draw.Attrs{"stroke": "#8c8c8c", "stroke-width": "1"})
+	x0, z0 := scene.Center(1, 1)
+	x1, _ := scene.Center(run.SizeX, 1)
+	_, z1 := scene.Center(2, run.SizeY)
+	x0, x1, z0, z1 = x0-side, x1+side, z0-scene.Flat/2, z1+scene.Flat/2
+	line := func(a, b [3]float64) {
+		ax, ay := pc.pt(a)
+		bx, by := pc.pt(b)
+		lines.Add("line", draw.Attrs{"x1": f(ax), "y1": f(ay), "x2": f(bx), "y2": f(by)})
+	}
+	for p := 6; p < run.SizeX; p += 6 {
+		a, _ := scene.Center(p, 1)
+		b, _ := scene.Center(p+1, 1)
+		line([3]float64{(a + b) / 2, 0, z0}, [3]float64{(a + b) / 2, 0, z1})
+	}
+	for q := 5; q < run.SizeY; q += 5 {
+		z := scene.Flat * (float64(q) + 0.75) // between rows q and q+1, odd and even columns averaged
+		line([3]float64{x0, 0, z}, [3]float64{x1, 0, z})
+	}
+}
+
+// badge size in pixels
+const badgeW, badgeH = 34.0, 22.0
+
+// badges writes at the foot of every new tower how many large height tiles
+// (a gray badge) and small ones (a black badge) it has.
+func (pc *picture) badges(shapes []scene.Shape, style func(scene.Shape) Style) {
+	type key struct{ x, y, level int }
+	type tower struct {
+		large, small, pillars int
+		bottom                float64
+	}
+	towers := map[key]*tower{}
+	var keys []key
+	for i := range shapes {
+		s := &shapes[i]
+		if s.Kind != scene.Height || s.Elem == nil || style(*s) != New {
+			continue
+		}
+		k := key{s.X, s.Y, s.Elem.Level}
+		t := towers[k]
+		if t == nil {
+			t = &tower{bottom: s.Bottom}
+			towers[k] = t
+			keys = append(keys, k)
+		}
+		t.bottom = math.Min(t.bottom, s.Bottom)
+		switch n := notation.HeightOf(s.Elem.Elem); {
+		case n == 1:
+			t.small++
+		case strings.Contains(s.Elem.Elem, "L"):
+			t.pillars++
+		default:
+			t.large += int(n / 2)
+		}
+	}
+	root := pc.doc.Doc.Root
+	var placed [][4]float64 // boxes to keep free: left, top, right, bottom
+	// the new blocks themselves, so badges do not cover them
+	for _, s := range shapes {
+		if s.Elem == nil || s.Kind == scene.Level || style(s) != New {
+			continue
+		}
+		cx, cz := scene.Center(s.X, s.Y)
+		b := [4]float64{math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)}
+		for _, h := range []float64{s.Bottom, s.Top} {
+			for _, p := range hexagon(cx, cz, s.Radius, h*scene.Unit) {
+				x, y := pc.pt(p)
+				b = [4]float64{math.Min(b[0], x), math.Min(b[1], y), math.Max(b[2], x), math.Max(b[3], y)}
+			}
+		}
+		placed = append(placed, b)
+	}
+	free := func(x, y float64) bool {
+		for _, o := range placed {
+			if x-badgeW/2 < o[2] && o[0] < x+badgeW/2 && y-badgeH/2 < o[3] && o[1] < y+badgeH/2 {
+				return false
+			}
+		}
+		return true
+	}
+	badge := func(x, y float64, n int, fill, text string) {
+		placed = append(placed, [4]float64{x - badgeW/2, y - badgeH/2, x + badgeW/2, y + badgeH/2})
+		w, h, in := badgeW/2, badgeH/2, badgeW/2-badgeH*0.35
+		pts := fmt.Sprintf("%s,%s %s,%s %s,%s %s,%s %s,%s %s,%s", f(x-w), f(y), f(x-in), f(y-h), f(x+in), f(y-h),
+			f(x+w), f(y), f(x+in), f(y+h), f(x-in), f(y+h))
+		g := root.Add("g", nil)
+		g.Add("polygon", draw.Attrs{"points": pts, "fill": fill, "stroke": "white", "stroke-width": "1.5"})
+		g.Add("text", draw.Attrs{"x": f(x), "y": f(y + 5.5), "fill": text, "font-family": "Arial, sans-serif",
+			"font-size": "16", "font-weight": "bold", "text-anchor": "middle"}).CData(strconv.Itoa(n))
+	}
+	type kind struct {
+		n          int
+		fill, text string
+	}
+	// the badges of a tower form a small diagonal stack, each next one up and
+	// to the left; first is the position of the first badge
+	const stepX, stepY = -12.0, -(badgeH - 2)
+	fits := func(first [2]float64, n int) bool {
+		for i := 0; i < n; i++ {
+			if !free(first[0]+float64(i)*stepX, first[1]+float64(i)*stepY) {
+				return false
+			}
+		}
+		return true
+	}
+	for _, k := range keys {
+		t := towers[k]
+		var list []kind
+		for _, b := range []kind{{t.large, "#9a9a9a", "#222"}, {t.small, "#2f3136", "white"}, {t.pillars, "#70a000", "white"}} {
+			if b.n > 0 {
+				list = append(list, b)
+			}
+		}
+		cx, cz := scene.Center(k.x, k.y)
+		y0 := t.bottom * scene.Unit
+		lx, ly := pc.pt([3]float64{cx - scene.Side(), y0, cz})
+		rx, _ := pc.pt([3]float64{cx + scene.Side(), y0, cz})
+		fx, fy := pc.pt([3]float64{cx, y0, cz + scene.Flat/2})
+		span := float64(len(list)-1) * -stepX
+		// left of the tower's foot, else right of it, else in front of it
+		cands := [][2]float64{
+			{lx - badgeW/2 - 3, ly + 2},
+			{rx + badgeW/2 + 3 + span, ly + 2},
+			{fx + span/2, fy + badgeH/2 + 3},
+		}
+		first := cands[0]
+		for _, c := range cands {
+			if fits(c, len(list)) {
+				first = c
+				break
+			}
+		}
+		for fits(first, len(list)) == false {
+			first[0] -= badgeW + 2
+		}
+		for i, b := range list {
+			badge(first[0]+float64(i)*stepX, first[1]+float64(i)*stepY, b.n, b.fill, b.text)
 		}
 	}
 }
 
+func f(v float64) string { return fmt.Sprintf("%.1f", v) }
+
 // labels writes the column and row labels of the positions.
 func (pc *picture) labels(run *notation.Run) {
-	t := pc.doc.Doc.Root.Add("g", draw.Attrs{"font-family": "Arial, sans-serif", "font-size": "11", "fill": "#555", "text-anchor": "middle"})
+	t := pc.doc.Doc.Root.Add("g", draw.Attrs{"font-family": "Arial, sans-serif", "font-size": "15", "fill": "#555", "text-anchor": "middle"})
 	label := func(x, y int, s string) {
 		cx, cz := scene.Center(x, y)
 		px, py := pc.pt([3]float64{cx, 0, cz})
