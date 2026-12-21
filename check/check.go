@@ -1,7 +1,7 @@
 // Package check adds physical checks that gravi does not do: marbles rolling
 // uphill over rails, rails with a height difference outside their range,
-// rails running through other tiles, and tiles without head room under a
-// transparent level.
+// rails running through other tiles, tiles without head room under a
+// transparent level, and marbles stepping down from one tile to the next.
 //
 // Heights are in gravi's units: a small height tile is 1 unit (5 mm), a large
 // one 2 units. The dimensions below are assumptions, chosen so that none of
@@ -94,6 +94,38 @@ func (c *checker) energy(s *sim.Sim) {
 	}
 }
 
+// steps finds marbles rolling from a tile straight onto the next tile one
+// unit lower. gravi lets them, but real tiles next to each other must be
+// equally high: the small step brakes or stops the marble. A height
+// difference is bridged with a rail.
+func (c *checker) steps(s *sim.Sim) {
+	seen := map[[4]int]bool{}
+	for _, p := range s.Paths {
+		for i := 1; i < len(p); i++ {
+			from, to := p[i-1], p[i]
+			if _, ok := catalog.Rails[from.Sym]; ok {
+				continue
+			}
+			if _, ok := catalog.Rails[to.Sym]; ok || from.Z-to.Z != 1 {
+				continue
+			}
+			adjacent := false
+			for d := 0; d < 6; d++ {
+				if x, y := hexgrid.ToPosition(from.X, from.Y, d, 1); x == to.X && y == to.Y {
+					adjacent = true
+				}
+			}
+			k := [4]int{from.X, from.Y, to.X, to.Y}
+			if !adjacent || seen[k] {
+				continue
+			}
+			seen[k] = true
+			c.add(Warning, "step", from.X, from.Y, "%s at %s (height %s) and %s at %s (height %s) are not equally high; use a rail between them",
+				name(from.Sym), c.pos(from.X, from.Y), perl.FmtNum(from.Z), name(to.Sym), c.pos(to.X, to.Y), perl.FmtNum(to.Z))
+		}
+	}
+}
+
 // Severity of a finding.
 type Severity int
 
@@ -116,7 +148,7 @@ func (s Severity) String() string {
 // Finding is a problem found in a run.
 type Finding struct {
 	Severity Severity
-	Code     string // uphill, rail-height, collision, headroom
+	Code     string // uphill, rail-height, collision, headroom, step
 	X, Y     int
 	Message  string
 }
@@ -165,6 +197,7 @@ func Run(run *notation.Run, s *sim.Sim, relative bool) []Finding {
 	c.headroom()
 	if s != nil {
 		c.energy(s)
+		c.steps(s)
 	}
 	sort.SliceStable(c.out, func(i, j int) bool { return c.out[i].Severity > c.out[j].Severity })
 	return c.out

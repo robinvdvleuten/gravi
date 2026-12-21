@@ -3,19 +3,19 @@ Date Dec 20, 2026
 Author Claude voor Robin
 Source alleen GraviTrax Starter Set
 Level 0
-16 4Ce
-18 4Cc
-25 3+Cd
-27 4Ab sd  # start: rood, groen en blauw tegelijk
-28 3+Cc
-35 3Cc sc
-39 3Cf sd
-47 3Xc sd
-48 2+Cf
-58 2Xa sd
-59 2+Ca
-66 1Cd
-67 1+Xa sd
-76 +Cc
-78 +Ca
+16 2Ce
+18 2Cc
+25 2Cd
+27 2Ab sd  # start: rood, groen en blauw tegelijk
+28 2Cc
+35 2Cc sc
+39 2Cf sd
+47 Xc sd
+48 Cf
+58 Xa sd
+59 Ca
+66 Cd
+67 Xa sd
+76 Cc
+78 Ca
 87 Wd ed

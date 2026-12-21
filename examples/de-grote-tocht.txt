@@ -12,15 +12,15 @@ Level 0
 87 2+
 55 2+
 # vanger onder de vortex, wissel, kanon
-43 2Gc
+43 1+Gc
 44 1+S-f md
 45 1+Mb mb oSb oSb
 # kanonbal: omhoog en via twee kruisingen naar rechts beneden
 28 2Xb
-29 1+Cc
-39 1+Cc
-3a 1Xc
-4b 1Cf ld
+29 2Cc
+39 2Cc
+3a 2Xc
+4b 2Cf ld
 8b Ca
 # lange route vanaf de wissel
 74 1Cc lc
@@ -35,21 +35,21 @@ Level 0
 9a Za
 Level 1
 67 ^
-47 +Cf
+47 Cf
 57 Cc
 58 Xb
 69 Cf
 79 Da
 Level 2
 33 ^
-23 2Ad sd
+23 Ad sd
 43 Va
-12 1+Ce
-21 1Cd
-31 1Cc
-32 +Cf
-42 +Cc
+12 Ce
+21 Cd
+31 Cc
+32 Cf
+42 Cc
 53 Ce
-14 1+Ce
-25 1Cf
-35 1Cc sc
+14 Ce
+25 Cf
+35 Cc sc

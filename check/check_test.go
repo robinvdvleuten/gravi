@@ -37,6 +37,41 @@ func TestBookletRunsAreClean(t *testing.T) {
 	}
 }
 
+// gravi's own example runs never let a marble step down from one tile to the
+// next; a step is found in a run that does.
+func TestSteps(t *testing.T) {
+	files, _ := filepath.Glob("../testdata/runs/[tw]*_*")
+	for _, f := range files {
+		for _, x := range findings(t, f) {
+			if x.Code == "step" {
+				t.Errorf("%s: %s", f, x)
+			}
+		}
+	}
+	run := parse(t, "step\n11 1Ad\n21 +Za\n") // launch pad, landing one unit lower
+	s := sim.New(run)
+	s.Run()
+	var found bool
+	for _, x := range check.Run(run, s, false) {
+		found = found || x.Code == "step"
+	}
+	if !found {
+		t.Error("step from the launch pad to the landing not reported")
+	}
+}
+
+// The example runs are meant to be built: no warnings.
+func TestExamplesAreClean(t *testing.T) {
+	files, _ := filepath.Glob("../examples/*.txt")
+	for _, f := range files {
+		for _, x := range findings(t, f) {
+			if x.Severity > check.Info {
+				t.Errorf("%s: %s", f, x)
+			}
+		}
+	}
+}
+
 func TestRailThroughPillar(t *testing.T) {
 	var found bool
 	for _, x := range findings(t, "../testdata/runs/wf_max_elems") {

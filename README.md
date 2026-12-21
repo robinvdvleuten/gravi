@@ -97,6 +97,9 @@ Besides gravi's own checks of the notation and the marble paths,
 * tiles with less room under a transparent level than in any of gravi's tested
   example runs;
 * rails whose height difference is outside the range in gravi's rail table.
+* marbles rolling from one tile onto the next one a unit lower: gravi allows
+  it, but tiles next to each other must be equally high, with a rail where
+  the height changes.
 
 With `-v` it also shows the assumptions behind these checks.
 

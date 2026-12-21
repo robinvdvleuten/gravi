@@ -17,26 +17,27 @@ a5 1Cb
 Level 1
 67 ^
 55 3  # pijler verdieping 2, staat op verdieping 1
-56 +Cd
-57 1Ge
+57 1Ge se
 59 3  # pijler verdieping 2, staat op verdieping 1
-66 +Cc
+65 1Cd
+66 1Ce
 67 3  # pijler verdieping 2, staat op verdieping 1
 68 1Ce
-77 +Yd
-78 2Cf
-79 1+Cd
-87 Da
+75 1Cf
+77 1Yd
+78 1Cf
+79 1Cd
+87 1Da
 Level 2
 47 ^
-27 1Cb sc
-36 1Cd
-37 1+Aa  # start bovenin de toren
-38 1Cf
-39 +Cf
-46 +Xa
-48 +Xa
-49 +Ca
-56 +Cf
+27 Cb sc
+36 Cd
+37 Aa  # start bovenin de toren
+38 Cf
+39 Cf
+46 Xa
+48 Xa
+49 Ca
+56 Cf
 57 Vb
 58 Xa sd
