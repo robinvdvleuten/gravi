@@ -1,0 +1,76 @@
+package booklet
+
+import (
+	"bytes"
+	"fmt"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/robinvdvleuten/gravi/instructions"
+	"github.com/robinvdvleuten/gravi/inventory"
+	"github.com/robinvdvleuten/gravi/notation"
+)
+
+// TestSteps checks that the steps hold every instruction line once, and that
+// their parts add up to the parts of the run.
+func TestSteps(t *testing.T) {
+	files, _ := filepath.Glob("../testdata/runs/*")
+	ex, _ := filepath.Glob("../examples/*.txt")
+	for _, f := range append(files, ex...) {
+		res, err := notation.ParseFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if res.Run == nil || res.Died != "" {
+			continue
+		}
+		run := res.Run
+		var want bytes.Buffer
+		if err := instructions.Write(&want, run, instructions.Options{}); err != nil {
+			continue
+		}
+		r := &recorder{run: run, seen: map[[3]int]bool{}}
+		if err := instructions.Write(r, run, instructions.Options{Draw: r}); err != nil {
+			t.Fatal(err)
+		}
+		got := append([]string(nil), r.header...)
+		parts := inventory.Counts{}
+		for _, s := range steps(r.units) {
+			if len(s.draws) == 0 || len(s.lines) == 0 {
+				t.Errorf("%s: step without picture or text: %q", f, s.lines)
+			}
+			got = append(got, s.lines...)
+			for k, v := range s.parts {
+				parts[k] += v
+			}
+		}
+		got = append(got, r.tail...)
+		var lines []string
+		for _, l := range strings.Split(want.String(), "\n") {
+			if l = strings.TrimSpace(l); l != "" {
+				lines = append(lines, l)
+			}
+		}
+		if strings.Join(got, "\n") != strings.Join(lines, "\n") {
+			t.Errorf("%s: step lines differ from the instructions", f)
+		}
+		if a, b := fmt.Sprint(partList(parts)), fmt.Sprint(partList(inventory.Needed(run))); a != b {
+			t.Errorf("%s: parts of the steps\n%s\nparts of the run\n%s", f, a, b)
+		}
+	}
+}
+
+func TestWrite(t *testing.T) {
+	res, err := notation.ParseFile("../examples/little-run.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b bytes.Buffer
+	if err := Write(&b, res.Run, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(b.String(), "<svg viewBox="); n < 3 {
+		t.Errorf("%d scalable pictures, want one per step and the cover", n)
+	}
+}

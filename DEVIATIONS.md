@@ -64,6 +64,9 @@ chosen so that none of the runs from the Ravensburger construction booklet
 raises a warning (`check/check_test.go`).
 
 `gravi gltf` writes a 3D scene of a run (glTF 2.0); gravi has no 3D output.
+`gravi steps` writes the instructions as an HTML booklet of small steps. For it,
+`instructions.Write` now makes the drawing calls of a text line before it
+writes that line; the text and the pictures are unchanged.
 
 ## Kept on purpose
 

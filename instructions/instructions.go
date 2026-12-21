@@ -27,7 +27,8 @@ type Options struct {
 }
 
 // Drawer receives the drawing calls gravi makes while it writes the
-// instructions, in the same order.
+// instructions, in the same order. The calls for the parts of a text line
+// come before that line is written.
 type Drawer interface {
 	Board(by, bx int, excl []notation.Exclude, name string)
 	Tile(sym string, x, y, z int, orient, detail catalog.Val)
@@ -210,10 +211,10 @@ func Write(w io.Writer, run *notation.Run, opts Options) error {
 				dxy[l] = [2]int{dx, dy}
 			}
 			n := name(tp.elem)
-			o.say(fmt.Sprintf("\nPlace %s %d with center at %s", strings.ToLower(n[:1])+n[1:], l, o.num2pos(tp.x, tp.y)))
 			if opts.Draw != nil {
 				opts.Draw.Tile(tp.elem, tp.x, tp.y, tp.z, tp.orient, tp.detail)
 			}
+			o.say(fmt.Sprintf("\nPlace %s %d with center at %s", strings.ToLower(n[:1])+n[1:], l, o.num2pos(tp.x, tp.y)))
 		}
 		for pass := 1; pass <= 2; pass++ {
 			str := ""
@@ -373,17 +374,14 @@ func Write(w io.Writer, run *notation.Run, opts Options) error {
 				if tdir.Def {
 					str += " " + DirString(perl.Int(tdir.S), false)
 				}
+				if opts.Draw != nil && !(sym == "E" && perl.True(detail.S)) {
+					opts.Draw.Tile(sym, x, y, z, tdir, detail)
+				}
 				if i+1 >= len(tiles) || tiles[i+1].x != x || tiles[i+1].y != y || tiles[i+1].elem == "B" ||
 					tiles[i+1].level != l || (tiles[i+1].elem == "E" && perl.True(tiles[i+1].detail.S)) {
 					o.say(str)
 					str = ""
 					num = 0
-				}
-				if sym == "E" && perl.True(detail.S) {
-					continue
-				}
-				if opts.Draw != nil {
-					opts.Draw.Tile(sym, x, y, z, tdir, detail)
 				}
 			}
 			o.writeRails(rails, pos, tiles, l, pass, dx, dy, opts.Draw)
@@ -444,6 +442,9 @@ func (o *writer) writeRails(rails []*railRow, pos map[int]*row, tiles []*row, l,
 			}
 			x1, y1 = hexgrid.ToPosition(x2, y2, (r.dir+3)%6, n)
 		}
+		if d != nil {
+			d.Rail(sym, x2, y2, x1, y1, r.dir, r.detail)
+		}
 		pos1, pos2 := o.num2pos(x1, y1), o.num2pos(x2, y2)
 		if o.relative {
 			if r.l1 != 0 {
@@ -473,9 +474,6 @@ func (o *writer) writeRails(rails []*railRow, pos map[int]*row, tiles []*row, l,
 				}
 			}
 			o.say(fmt.Sprintf("From %s (%s) to %s (%s) %s %s", pos1, t1n, pos2, t2n, n, DirString(r.dir, true)))
-		}
-		if d != nil {
-			d.Rail(sym, x2, y2, x1, y1, r.dir, r.detail)
 		}
 	}
 }

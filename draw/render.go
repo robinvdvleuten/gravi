@@ -38,15 +38,7 @@ type renderer struct {
 // Render draws a run like gravi does when it writes SVG files: one picture
 // per finished level and a final one with all levels and the marbles.
 func Render(run *notation.Run, opts Options) ([]File, error) {
-	bx := float64((run.SizeX + 5) / 6)
-	by := float64((run.SizeY + 4) / 5)
-	pw, ph := 800.0, by/(bx+0.2)*800.0
-	if ph > 600 {
-		pw *= 600 / ph
-		ph = 600
-	}
-	c := NewCanvas(pw, ph)
-	c.Relative = opts.Relative || run.SizeX > 35 || run.SizeY > 35
+	c := CanvasFor(run, opts.Relative)
 	// gravi reuses its marble counter from do_run for the ids of drawn marbles
 	if len(run.Marbles) > 0 {
 		c.marbleID = strconv.Itoa(len(run.Marbles))
@@ -60,12 +52,32 @@ func Render(run *notation.Run, opts Options) ([]File, error) {
 	return r.files, err
 }
 
-func (r *renderer) Board(by, bx int, excl []notation.Exclude, name string) {
+// CanvasFor creates a canvas sized for the base plates of run, as gravi
+// sizes its pictures.
+func CanvasFor(run *notation.Run, relative bool) *Canvas {
+	bx := float64((run.SizeX + 5) / 6)
+	by := float64((run.SizeY + 4) / 5)
+	pw, ph := 800.0, by/(bx+0.2)*800.0
+	if ph > 600 {
+		pw *= 600 / ph
+		ph = 600
+	}
+	c := NewCanvas(pw, ph)
+	c.Relative = relative || run.SizeX > 35 || run.SizeY > 35
+	return c
+}
+
+// BoardExcl converts excluded base plates to the form Canvas.Board takes.
+func BoardExcl(excl []notation.Exclude) [][2]int {
 	var e [][2]int
 	for _, x := range excl {
 		e = append(e, [2]int{x.X, x.Y})
 	}
-	r.c.Board(by, bx, r.fill, e, name)
+	return e
+}
+
+func (r *renderer) Board(by, bx int, excl []notation.Exclude, name string) {
+	r.c.Board(by, bx, r.fill, BoardExcl(excl), name)
 }
 
 func (r *renderer) Tile(sym string, x, y, z int, orient, detail catalog.Val) {

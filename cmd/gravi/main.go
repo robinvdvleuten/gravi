@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/robinvdvleuten/gravi/booklet"
 	"github.com/robinvdvleuten/gravi/catalog"
 	"github.com/robinvdvleuten/gravi/check"
 	"github.com/robinvdvleuten/gravi/draw"
@@ -37,6 +38,8 @@ Commands:
   show FILE             building instructions; with -o PREFIX also SVG pictures
   simulate FILE         move the marbles and tell where each one ends
   count FILE            elements needed, and missing from your material
+  steps FILE            building instructions as an HTML booklet of small
+                        steps; -o names the file
   gltf FILE             3D scene (glTF 2.0) with marble paths; -o names the file
   elements [FILTER]     list elements and their symbols (gravi -e)
   sets [FILTER]         list construction sets, with -v their contents (gravi -s)
@@ -113,6 +116,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return a.simulate(rest)
 	case "count":
 		return a.count(rest)
+	case "steps":
+		return a.steps(rest)
 	case "gltf":
 		return a.gltf(rest)
 	case "elements":
@@ -271,8 +276,21 @@ func (a *app) gltf(args []string) error {
 	}
 	s := sim.New(r)
 	s.Run()
+	return a.write(func(w io.Writer) error { return gltf.Write(w, r, s) })
+}
+
+func (a *app) steps(args []string) error {
+	r, err := a.loadRun(args)
+	if err != nil {
+		return err
+	}
+	return a.write(func(w io.Writer) error { return booklet.Write(w, r, booklet.Options{Relative: a.o.relative}) })
+}
+
+// write runs fn on stdout, or on the -o file (asking before overwriting it).
+func (a *app) write(fn func(io.Writer) error) error {
 	if a.o.output == "" {
-		return gltf.Write(a.out, r, s)
+		return fn(a.out)
 	}
 	if _, err := os.Stat(a.o.output); err == nil && !a.confirm(fmt.Sprintf("File %s existing, overwrite it?", a.o.output)) {
 		return nil
@@ -281,7 +299,7 @@ func (a *app) gltf(args []string) error {
 	if err != nil {
 		return err
 	}
-	if err := gltf.Write(f, r, s); err != nil {
+	if err := fn(f); err != nil {
 		f.Close()
 		return err
 	}

@@ -48,9 +48,15 @@ gravi check run.txt            # notation, marble paths and physical checks
 gravi show run.txt             # building instructions
 gravi -o run show run.txt      # ... and run_0.svg, run_1.svg, run.svg
 gravi -m -o run show run.txt   # with moving marbles
+gravi -o run.html steps run.txt  # building booklet in small steps
 gravi simulate run.txt         # where does every marble end?
 gravi count run.txt            # elements needed and missing
 ```
+
+`steps` writes the building instructions as one HTML page: a parts list,
+then numbered steps of at most four positions or rails, each with its parts and
+a picture in which the earlier steps are faded. Print it from the browser for a
+paper booklet. The pictures are gravi's top views.
 
 `gravi -o run.gltf gltf run.txt` writes a 3D scene (glTF 2.0) that Blender,
 three.js and most model viewers open. Tiles and height stacks stand at their
@@ -97,6 +103,7 @@ With `-v` it also shows the assumptions behind these checks.
 | `inventory` | count needed and owned elements |
 | `instructions` | building instructions |
 | `draw` | SVG pictures with optional animation |
+| `booklet` | building instructions as an HTML booklet of small steps |
 | `gltf` | 3D scene in glTF 2.0 |
 
 ## How it is tested
