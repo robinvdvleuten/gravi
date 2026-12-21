@@ -231,3 +231,31 @@ func (p *parser) storeRun(data []*entry) *Run {
 	}
 	return run
 }
+
+// IsHeight reports whether sym is a height element (height tile, pillar, ...).
+func IsHeight(sym string) bool {
+	switch sym {
+	case "1", "2", "3", "4", "5", "6", "7", "8", "9", "+", "L", "xL", "E", "B", "k+", "k2", "z+", "z1", "z2":
+		return true
+	}
+	return false
+}
+
+// HeightOf returns how many height units a height element adds.
+func HeightOf(sym string) float64 {
+	switch sym {
+	case "+", "k+", "z+", "E":
+		return 1
+	case "L", "xL":
+		return 14
+	case "B":
+		return 1
+	}
+	if len(sym) == 1 && sym[0] >= '1' && sym[0] <= '9' {
+		return 2 * float64(sym[0]-'0')
+	}
+	if len(sym) == 2 && (sym[0] == 'k' || sym[0] == 'z') && sym[1] >= '1' && sym[1] <= '9' {
+		return 2 * float64(sym[1]-'0')
+	}
+	return 2
+}

@@ -49,25 +49,6 @@ var Assumptions = []string{
 	"a marble from the launch pad can climb at most 2 units above the pad, from a catcher 1 unit",
 }
 
-// heightOf returns how many units a height element adds.
-func heightOf(sym string) float64 {
-	switch sym {
-	case "+", "k+", "z+", "E":
-		return 1
-	case "L", "xL":
-		return 14
-	case "B":
-		return 1
-	}
-	if len(sym) == 1 && sym[0] >= '1' && sym[0] <= '9' {
-		return 2 * float64(sym[0]-'0')
-	}
-	if len(sym) == 2 && (sym[0] == 'k' || sym[0] == 'z') && sym[1] >= '1' && sym[1] <= '9' {
-		return 2 * float64(sym[1]-'0')
-	}
-	return 2
-}
-
 // energy follows each marble: a marble that starts on a launch pad (or rolls
 // out of a catcher) cannot get higher than where it started, because there is
 // nothing to push it up. Climbs below that limit need speed and are reported
@@ -163,14 +144,6 @@ func (c *checker) add(s Severity, code string, x, y int, format string, a ...int
 	c.out = append(c.out, Finding{s, code, x, y, fmt.Sprintf(format, a...)})
 }
 
-func isHeight(sym string) bool {
-	switch sym {
-	case "1", "2", "3", "4", "5", "6", "7", "8", "9", "+", "L", "xL", "E", "B", "k+", "k2", "z+", "z1", "z2":
-		return true
-	}
-	return false
-}
-
 func name(sym string) string {
 	if n, ok := catalog.Name(sym); ok {
 		return n
@@ -184,7 +157,7 @@ func Run(run *notation.Run, s *sim.Sim, relative bool) []Finding {
 	c := &checker{run: run, relative: relative || run.SizeX > 35 || run.SizeY > 35,
 		byID: map[int]*tile{}, at: map[[2]int][]*tile{}}
 	for _, t := range run.Tiles {
-		tt := &tile{Tile: t, height: isHeight(t.Elem)}
+		tt := &tile{Tile: t, height: notation.IsHeight(t.Elem)}
 		c.byID[t.ID] = tt
 		c.at[[2]int{t.X, t.Y}] = append(c.at[[2]int{t.X, t.Y}], tt)
 	}
@@ -195,32 +168,6 @@ func Run(run *notation.Run, s *sim.Sim, relative bool) []Finding {
 	}
 	sort.SliceStable(c.out, func(i, j int) bool { return c.out[i].Severity > c.out[j].Severity })
 	return c.out
-}
-
-// connZ returns the heights at which a rail meets its two tiles, choosing
-// among the possible connection heights the pair that fits the rail best.
-func (c *checker) connZ(t1, t2 *tile, r notation.Rail) (float64, float64) {
-	o1 := notation.ConnectionHeights(t1.Tile, r.Elem, r.Dir)
-	o2 := notation.ConnectionHeights(t2.Tile, r.Elem, notation.ReverseDir(r.Elem, r.Dir, r.Detail))
-	if len(o1) == 0 {
-		o1 = []float64{0}
-	}
-	if len(o2) == 0 {
-		o2 = []float64{0}
-	}
-	spec := catalog.Rails[r.Elem]
-	best1, best2, bestBad := 0.0, 0.0, math.Inf(1)
-	for _, a := range o1 {
-		for _, b := range o2 {
-			z1, z2 := float64(t1.Z)+a, float64(t2.Z)+b
-			d := math.Abs(z1 - z2)
-			bad := math.Max(0, float64(spec.ZMin)-d) + math.Max(0, d-float64(spec.ZMax))
-			if bad < bestBad {
-				best1, best2, bestBad = z1, z2, bad
-			}
-		}
-	}
-	return best1, best2
 }
 
 var straight = map[string]bool{"s": true, "m": true, "l": true, "a": true, "b": true, "g": true, "q": true, "u": true, "v": true}
@@ -234,7 +181,7 @@ func (c *checker) rails() {
 		if t1 == nil || t2 == nil {
 			continue
 		}
-		z1, z2 := c.connZ(t1, t2, r)
+		z1, z2 := notation.RailEnds(t1.Tile, t2.Tile, r)
 		spec := catalog.Rails[r.Elem]
 		diff := math.Abs(z1 - z2)
 		if spec.ZMax > 0 && (diff < float64(spec.ZMin) || diff > float64(spec.ZMax)) {
@@ -256,7 +203,7 @@ func (c *checker) rails() {
 				}
 				var oTop, oBottom float64
 				if o.height {
-					oTop, oBottom = float64(o.Z), float64(o.Z)-heightOf(o.Elem)
+					oTop, oBottom = float64(o.Z), float64(o.Z)-notation.HeightOf(o.Elem)
 				} else {
 					oBottom, oTop = float64(o.Z), float64(o.Z)+TileHeight
 				}
@@ -271,27 +218,6 @@ func (c *checker) rails() {
 	}
 }
 
-// footprint returns the positions covered by a transparent level centered at (x, y).
-func footprint(x, y, radius int) map[[2]int]bool {
-	seen := map[[2]int]bool{{x, y}: true}
-	front := [][2]int{{x, y}}
-	for r := 0; r < radius; r++ {
-		var next [][2]int
-		for _, p := range front {
-			for d := 0; d < 6; d++ {
-				nx, ny := hexgrid.ToPosition(p[0], p[1], d, 1)
-				q := [2]int{nx, ny}
-				if !seen[q] {
-					seen[q] = true
-					next = append(next, q)
-				}
-			}
-		}
-		front = next
-	}
-	return seen
-}
-
 // headroom checks tiles and rails below transparent levels.
 func (c *checker) headroom() {
 	for _, p := range c.run.Tiles {
@@ -303,7 +229,7 @@ func (c *checker) headroom() {
 			radius = 1
 		}
 		plateBottom := float64(p.Z) - 1
-		cover := footprint(p.X, p.Y, radius)
+		cover := hexgrid.Footprint(p.X, p.Y, radius)
 		for _, t := range c.run.Tiles {
 			if t.Level >= p.Level || !cover[[2]int{t.X, t.Y}] {
 				continue
@@ -311,7 +237,7 @@ func (c *checker) headroom() {
 			if t.Elem == "B" || t.Elem == "E" {
 				continue // balconies hang on walls
 			}
-			if isHeight(t.Elem) {
+			if notation.IsHeight(t.Elem) {
 				if float64(t.Z) > plateBottom {
 					c.add(Error, "headroom", t.X, t.Y, "%s at %s reaches height %d, above the bottom of level %d (%s)",
 						name(t.Elem), c.pos(t.X, t.Y), t.Z, p.Level, perl.FmtNum(plateBottom))

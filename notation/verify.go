@@ -1,6 +1,7 @@
 package notation
 
 import (
+	"math"
 	"regexp"
 	"sort"
 	"strconv"
@@ -321,4 +322,30 @@ func ReverseDir(railSym string, dir int, detail Val) int {
 		return perl.Mod(perl.Int(detail.S)+3, 6)
 	}
 	return perl.Mod(dir+3, 6)
+}
+
+// RailEnds returns the heights at which a rail meets its two tiles, choosing
+// among the possible connection heights the pair that fits the rail best.
+func RailEnds(t1, t2 Tile, r Rail) (float64, float64) {
+	o1 := ConnectionHeights(t1, r.Elem, r.Dir)
+	o2 := ConnectionHeights(t2, r.Elem, ReverseDir(r.Elem, r.Dir, r.Detail))
+	if len(o1) == 0 {
+		o1 = []float64{0}
+	}
+	if len(o2) == 0 {
+		o2 = []float64{0}
+	}
+	spec := catalog.Rails[r.Elem]
+	best1, best2, bestBad := 0.0, 0.0, math.Inf(1)
+	for _, a := range o1 {
+		for _, b := range o2 {
+			z1, z2 := float64(t1.Z)+a, float64(t2.Z)+b
+			d := math.Abs(z1 - z2)
+			bad := math.Max(0, float64(spec.ZMin)-d) + math.Max(0, d-float64(spec.ZMax))
+			if bad < bestBad {
+				best1, best2, bestBad = z1, z2, bad
+			}
+		}
+	}
+	return best1, best2
 }

@@ -52,6 +52,12 @@ gravi simulate run.txt         # where does every marble end?
 gravi count run.txt            # elements needed and missing
 ```
 
+`gravi -o run.gltf gltf run.txt` writes a 3D scene (glTF 2.0) that Blender,
+three.js and most model viewers open. Tiles and height stacks stand at their
+real heights, transparent levels are see-through, and every marble's path is a
+bar in its color. Tile shapes are simplified to hexagonal blocks, rails are
+straight bars, and the tile size (4.7 cm across) is an estimate.
+
 `count` compares with your material, given as a file:
 
 ```sh
@@ -90,6 +96,7 @@ With `-v` it also shows the assumptions behind these checks.
 | `inventory` | count needed and owned elements |
 | `instructions` | building instructions |
 | `draw` | SVG pictures with optional animation |
+| `gltf` | 3D scene in glTF 2.0 |
 
 ## How it is tested
 

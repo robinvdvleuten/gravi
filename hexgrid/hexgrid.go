@@ -78,3 +78,25 @@ func Num2Pos(x, y int, relative, plain bool) string {
 	}
 	return fmt.Sprintf("plane %d,%d pos %d%d", by, bx, py, px)
 }
+
+// Footprint returns the positions within radius steps of (x, y), such as the
+// positions covered by a transparent level centered there.
+func Footprint(x, y, radius int) map[[2]int]bool {
+	seen := map[[2]int]bool{{x, y}: true}
+	front := [][2]int{{x, y}}
+	for r := 0; r < radius; r++ {
+		var next [][2]int
+		for _, p := range front {
+			for d := 0; d < 6; d++ {
+				nx, ny := ToPosition(p[0], p[1], d, 1)
+				q := [2]int{nx, ny}
+				if !seen[q] {
+					seen[q] = true
+					next = append(next, q)
+				}
+			}
+		}
+		front = next
+	}
+	return seen
+}

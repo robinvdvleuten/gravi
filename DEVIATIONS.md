@@ -63,6 +63,8 @@ The dimensions behind these checks are listed in `check.Assumptions`. They are
 chosen so that none of the runs from the Ravensburger construction booklet
 raises a warning (`check/check_test.go`).
 
+`gravi gltf` writes a 3D scene of a run (glTF 2.0); gravi has no 3D output.
+
 ## Kept on purpose
 
 These look odd but are gravi's behavior, so results stay identical:
