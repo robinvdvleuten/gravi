@@ -54,9 +54,11 @@ gravi count run.txt            # elements needed and missing
 ```
 
 `steps` writes the building instructions as one HTML page: a parts list,
-then numbered steps of at most four positions or rails, each with its parts and
-a picture in which the earlier steps are faded. Print it from the browser for a
-paper booklet. The pictures are gravi's top views.
+then numbered steps of at most four positions or rails, each with its parts, a
+3D picture and gravi's top view. In both pictures the earlier steps are faded.
+The 3D picture shows every height tile, so you can count them, and gravi's
+drawing of each tile on its top; tiles are hexagonal blocks there, like in the
+glTF scene. Print the page from the browser for a paper booklet.
 
 `gravi -o run.gltf gltf run.txt` writes a 3D scene (glTF 2.0) that Blender,
 three.js and most model viewers open. Tiles and height stacks stand at their
@@ -104,6 +106,8 @@ With `-v` it also shows the assumptions behind these checks.
 | `instructions` | building instructions |
 | `draw` | SVG pictures with optional animation |
 | `booklet` | building instructions as an HTML booklet of small steps |
+| `scene` | a run as simple 3D shapes |
+| `iso` | 3D pictures in SVG |
 | `gltf` | 3D scene in glTF 2.0 |
 
 ## How it is tested

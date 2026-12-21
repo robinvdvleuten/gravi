@@ -10,10 +10,12 @@ import (
 	"github.com/robinvdvleuten/gravi/instructions"
 	"github.com/robinvdvleuten/gravi/inventory"
 	"github.com/robinvdvleuten/gravi/notation"
+	"github.com/robinvdvleuten/gravi/scene"
 )
 
-// TestSteps checks that the steps hold every instruction line once, and that
-// their parts add up to the parts of the run.
+// TestSteps checks that the steps hold every instruction line once, that
+// their parts add up to the parts of the run, and that every shape of the 3D
+// picture is placed in a step.
 func TestSteps(t *testing.T) {
 	files, _ := filepath.Glob("../testdata/runs/*")
 	ex, _ := filepath.Glob("../examples/*.txt")
@@ -30,13 +32,17 @@ func TestSteps(t *testing.T) {
 		if err := instructions.Write(&want, run, instructions.Options{}); err != nil {
 			continue
 		}
-		r := &recorder{run: run, seen: map[[3]int]bool{}}
-		if err := instructions.Write(r, run, instructions.Options{Draw: r}); err != nil {
+		r, err := record(run, Options{})
+		if err != nil {
 			t.Fatal(err)
 		}
 		got := append([]string(nil), r.header...)
 		parts := inventory.Counts{}
+		placed := map[piece]bool{}
 		for _, s := range steps(r.units) {
+			for k := range s.pieces {
+				placed[k] = true
+			}
 			if len(s.draws) == 0 || len(s.lines) == 0 {
 				t.Errorf("%s: step without picture or text: %q", f, s.lines)
 			}
@@ -54,6 +60,11 @@ func TestSteps(t *testing.T) {
 		}
 		if strings.Join(got, "\n") != strings.Join(lines, "\n") {
 			t.Errorf("%s: step lines differ from the instructions", f)
+		}
+		for _, sh := range scene.Build(run, nil) {
+			if sh.Kind != scene.Ground && !placed[piece{sh.Kind == scene.Rail, sh.ID}] {
+				t.Errorf("%s: %s is in no step", f, sh.Name)
+			}
 		}
 		if a, b := fmt.Sprint(partList(parts)), fmt.Sprint(partList(inventory.Needed(run))); a != b {
 			t.Errorf("%s: parts of the steps\n%s\nparts of the run\n%s", f, a, b)

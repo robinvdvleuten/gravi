@@ -1,8 +1,9 @@
 // Package booklet writes the building instructions of a run as one HTML page:
-// a parts list, then numbered steps of a few parts each. The picture of a step
-// shows the parts placed earlier faded and the new parts in full color.
+// a parts list, then numbered steps of a few parts each. Every step has a 3D
+// picture (iso) and gravi's top view (draw); both show the parts placed
+// earlier faded and the new parts in full color.
 //
-// The text and the pictures come from the instructions and draw packages, so
+// The text and the top views come from the instructions and draw packages, so
 // the order and wording are gravi's.
 package booklet
 
@@ -16,8 +17,12 @@ import (
 	"github.com/robinvdvleuten/gravi/catalog"
 	"github.com/robinvdvleuten/gravi/draw"
 	"github.com/robinvdvleuten/gravi/instructions"
+	"github.com/robinvdvleuten/gravi/internal/perl"
 	"github.com/robinvdvleuten/gravi/inventory"
+	"github.com/robinvdvleuten/gravi/iso"
 	"github.com/robinvdvleuten/gravi/notation"
+	"github.com/robinvdvleuten/gravi/scene"
+	"github.com/robinvdvleuten/gravi/sim"
 )
 
 // maxPerStep is the number of positions or rails a step holds at most.
@@ -28,21 +33,29 @@ type Options struct {
 	Relative bool // coordinates relative to base plates
 }
 
+// piece is a tile (by ID) or a rail (by index in run.Rails).
+type piece struct {
+	rail bool
+	id   int
+}
+
 // step is one numbered step of the booklet.
 type step struct {
-	kind  string
-	lines []string
-	parts inventory.Counts
-	draws []func(*draw.Canvas)
+	kind   string
+	lines  []string
+	parts  inventory.Counts
+	draws  []func(*draw.Canvas)
+	pieces map[piece]bool
 }
 
 // unit is a text line of the instructions with the drawing calls of its parts.
 type unit struct {
-	kind  string // "level", "tile" or "rail"
-	level int
-	lines []string
-	parts inventory.Counts
-	draws []func(*draw.Canvas)
+	kind   string // "level", "tile" or "rail"
+	level  int
+	lines  []string
+	parts  inventory.Counts
+	draws  []func(*draw.Canvas)
+	pieces map[piece]bool
 }
 
 // recorder receives the text (as io.Writer) and the drawing calls (as
@@ -57,6 +70,7 @@ type recorder struct {
 	level  int
 	done   bool
 	seen   map[[3]int]bool
+	rails  map[int]bool // rails already placed
 }
 
 func (r *recorder) Write(p []byte) (int, error) {
@@ -84,7 +98,7 @@ func (r *recorder) Write(p []byte) (int, error) {
 
 func (r *recorder) add(kind string, f func(*draw.Canvas)) *unit {
 	if r.cur == nil {
-		r.cur = &unit{kind: kind, level: r.level, parts: inventory.Counts{}}
+		r.cur = &unit{kind: kind, level: r.level, parts: inventory.Counts{}, pieces: map[piece]bool{}}
 	}
 	r.cur.draws = append(r.cur.draws, f)
 	return r.cur
@@ -98,25 +112,32 @@ func (r *recorder) Tile(sym string, x, y, z int, orient, detail catalog.Val) {
 	f := func(c *draw.Canvas) { c.Tile(sym, x, y, z, orient, detail) }
 	switch {
 	case strings.ContainsAny(sym, "=^"):
+		u := r.add("level", f)
+		u.parts[sym]++
 		for _, t := range r.run.Tiles {
 			if t.Elem == sym && t.X == x && t.Y == y && t.Z == z {
-				r.level = t.Level
+				r.level, u.level = t.Level, t.Level
+				u.pieces[piece{false, t.ID}] = true
 			}
 		}
-		r.add("level", f).parts[sym]++
-	case sym == "e", sym == "E":
-		// a double balcony (E) is notated at both ends and drawn at one
-		r.add("tile", f).parts[sym]++
 	default:
 		u := r.add("tile", f)
+		if sym == "e" || sym == "E" {
+			// a double balcony (E) is notated at both ends and drawn at one
+			u.parts[sym]++
+		}
 		key := [3]int{x, y, r.level}
-		if r.seen[key] {
+		if sym == "e" || r.seen[key] {
 			return
 		}
 		r.seen[key] = true
 		sub := &notation.Run{}
 		for _, t := range r.run.Tiles {
-			if t.X == x && t.Y == y && t.Level == r.level && !strings.ContainsAny(t.Elem, "=^E") {
+			if t.X != x || t.Y != y || t.Level != r.level || strings.ContainsAny(t.Elem, "=^") {
+				continue
+			}
+			u.pieces[piece{false, t.ID}] = true
+			if t.Elem != "E" {
 				sub.Tiles = append(sub.Tiles, t)
 			}
 		}
@@ -127,7 +148,21 @@ func (r *recorder) Tile(sym string, x, y, z int, orient, detail catalog.Val) {
 }
 
 func (r *recorder) Rail(sym string, x1, y1, x2, y2, dir int, detail catalog.Val) {
-	r.add("rail", func(c *draw.Canvas) { c.Rail(sym, x1, y1, x2, y2, dir, detail) }).parts[sym]++
+	u := r.add("rail", func(c *draw.Canvas) { c.Rail(sym, x1, y1, x2, y2, dir, detail) })
+	u.parts[sym]++
+	// the rail ends at (x1, y1)
+	for i, rl := range r.run.Rails {
+		if r.rails[i] || rl.Elem != sym || rl.Dir != dir || !rl.To.Def {
+			continue
+		}
+		for _, t := range r.run.Tiles {
+			if t.ID == perl.Int(rl.To.S) && t.X == x1 && t.Y == y1 {
+				r.rails[i] = true
+				u.pieces[piece{true, i}] = true
+				return
+			}
+		}
+	}
 }
 
 func (r *recorder) LevelDone(level int) {
@@ -140,6 +175,13 @@ func (r *recorder) LevelDone(level int) {
 	}
 }
 
+// record runs instructions.Write into a recorder.
+func record(run *notation.Run, opts Options) (*recorder, error) {
+	r := &recorder{run: run, seen: map[[3]int]bool{}, rails: map[int]bool{}}
+	err := instructions.Write(r, run, instructions.Options{Relative: opts.Relative, Draw: r})
+	return r, err
+}
+
 // steps groups the units into steps: a transparent level is a step of its
 // own; otherwise a step holds up to maxPerStep tiles or rails of one level.
 func steps(units []*unit) []*step {
@@ -149,7 +191,7 @@ func steps(units []*unit) []*step {
 	for _, u := range units {
 		if prev == nil || u.kind == "level" || prev.kind == "level" || u.kind != prev.kind ||
 			u.level != prev.level || n == maxPerStep {
-			out = append(out, &step{kind: u.kind, parts: inventory.Counts{}})
+			out = append(out, &step{kind: u.kind, parts: inventory.Counts{}, pieces: map[piece]bool{}})
 			n = 0
 		}
 		s := out[len(out)-1]
@@ -158,10 +200,33 @@ func steps(units []*unit) []*step {
 		for k, v := range u.parts {
 			s.parts[k] += v
 		}
+		for k := range u.pieces {
+			s.pieces[k] = true
+		}
 		n++
 		prev = u
 	}
 	return out
+}
+
+// view draws the scene in 3D: the pieces of now in full, those of before
+// faded, and the marble paths when paths is set.
+func view(run *notation.Run, shapes []scene.Shape, before, now map[piece]bool, paths bool) template.HTML {
+	return inline(iso.Render(run, shapes, func(s scene.Shape) iso.Style {
+		p := piece{s.Kind == scene.Rail, s.ID}
+		switch {
+		case s.Kind == scene.Path: // its ID is a marble, not a piece
+			if paths {
+				return iso.Shown
+			}
+			return iso.Hidden
+		case s.Kind == scene.Ground, now[p]:
+			return iso.Shown
+		case before[p]:
+			return iso.Faded
+		}
+		return iso.Hidden
+	}))
 }
 
 // picture draws the board, the earlier steps faded and the step itself.
@@ -236,7 +301,8 @@ func partList(c inventory.Counts) []part {
 type pageStep struct {
 	Number  int
 	Title   string
-	Picture template.HTML
+	Picture template.HTML // 3D
+	Plan    template.HTML // top view
 	Parts   []part
 	Lines   []string
 }
@@ -252,8 +318,8 @@ type page struct {
 
 // Write writes the booklet of run to w.
 func Write(w io.Writer, run *notation.Run, opts Options) error {
-	r := &recorder{run: run, seen: map[[3]int]bool{}}
-	if err := instructions.Write(r, run, instructions.Options{Relative: opts.Relative, Draw: r}); err != nil {
+	r, err := record(run, opts)
+	if err != nil {
 		return err
 	}
 	files, err := draw.Render(run, draw.Options{Relative: opts.Relative})
@@ -266,21 +332,35 @@ func Write(w io.Writer, run *notation.Run, opts Options) error {
 			final = inline(f.SVG)
 		}
 	}
+	sm := sim.New(run)
+	sm.Run()
+	shapes := scene.Build(run, sm)
+	all := steps(r.units)
+	placed := map[piece]bool{}
+	for _, s := range all {
+		for k := range s.pieces {
+			placed[k] = true
+		}
+	}
 	p := page{
 		Title:   instructions.Translate(run.Name),
 		Plates:  inventory.BasePlates(run),
 		Parts:   partList(inventory.Needed(run)),
-		Picture: final,
+		Picture: view(run, shapes, nil, placed, false),
 	}
 	if len(r.header) > 1 {
 		p.Intro = r.header[1:] // the first line repeats the title
 	}
-	all := steps(r.units)
+	before := map[piece]bool{}
 	for i, s := range all {
 		title := map[string]string{"level": "Place the level", "tile": "Build", "rail": "Add the rails"}[s.kind]
-		p.Steps = append(p.Steps, pageStep{i + 1, title, r.picture(opts, all[:i], s), partList(s.parts), s.lines})
+		p.Steps = append(p.Steps, pageStep{i + 1, title, view(run, shapes, before, s.pieces, false),
+			r.picture(opts, all[:i], s), partList(s.parts), s.lines})
+		for k := range s.pieces {
+			before[k] = true
+		}
 	}
-	p.Steps = append(p.Steps, pageStep{len(all) + 1, "Marbles", final, nil, r.tail})
+	p.Steps = append(p.Steps, pageStep{len(all) + 1, "Marbles", view(run, shapes, nil, placed, true), final, nil, r.tail})
 	return tmpl.Execute(w, p)
 }
 
@@ -301,6 +381,7 @@ svg { width: 100%; height: auto; display: block; }
 .parts b { display: inline-block; min-width: 2.5rem; }
 .number { font-size: 2.5rem; font-weight: 700; line-height: 1; }
 .lines { font-size: .85rem; color: #555; padding-left: 1rem; }
+.plan { margin-top: 1rem; }
 @media (max-width: 40rem) { .cover, .step { grid-template-columns: 1fr; } }
 @media print { body { max-width: none; margin: 0; } }
 </style>
@@ -326,6 +407,7 @@ svg { width: 100%; height: auto; display: block; }
 {{if .Parts}}<ul class="parts">
 {{range .Parts}}<li><b>{{.Count}}×</b> {{.Name}}</li>
 {{end}}</ul>{{end}}
+<div class="plan">{{.Plan}}</div>
 <ul class="lines">
 {{range .Lines}}<li>{{.}}</li>
 {{end}}</ul>
