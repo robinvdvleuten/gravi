@@ -341,13 +341,15 @@ var icons = map[string]template.HTML{
 func init() { icons["="] = icons["^"] }
 
 // partList names the counts like gravi's count command, with digit height
-// stacks as large height tiles.
+// stacks as large height tiles. The basic tiles are named with the inserts
+// that sit in them, as the pictures show them: listed on their own they are
+// nowhere to be seen.
 func partList(c inventory.Counts) []part {
 	n := inventory.Counts{}
 	for k, v := range c {
 		if reDigits.MatchString(k) {
 			n["1"] += v * int(k[0]-'0')
-		} else if v > 0 {
+		} else if v > 0 && k != "xG" {
 			n[k] += v
 		}
 	}
@@ -356,6 +358,9 @@ func partList(c inventory.Counts) []part {
 		name, ok := catalog.Name(k)
 		if !ok {
 			name = k
+		}
+		if strings.Contains("DGINPTZ", k) {
+			name += " in a Basic Tile"
 		}
 		out = append(out, part{n[k], name, icon(k)})
 	}

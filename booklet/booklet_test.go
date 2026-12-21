@@ -85,3 +85,17 @@ func TestWrite(t *testing.T) {
 		t.Errorf("%d scalable pictures, want one per step and the cover", n)
 	}
 }
+
+// A basic tile is the frame a catcher sits in: the booklet names it with the
+// catcher, not as a part of its own that the pictures do not show.
+func TestBasicTileWithInsert(t *testing.T) {
+	parts := partList(inventory.Counts{"G": 2, "xG": 2, "C": 1})
+	if len(parts) != 2 {
+		t.Fatalf("parts %v, want a curve and a catcher", parts)
+	}
+	for _, p := range parts {
+		if strings.Contains(p.Name, "Catcher") && (p.Count != 2 || !strings.Contains(p.Name, "Basic Tile")) {
+			t.Errorf("catcher listed as %d× %q", p.Count, p.Name)
+		}
+	}
+}
