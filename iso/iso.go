@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/robinvdvleuten/gravi/catalog"
+	"github.com/robinvdvleuten/gravi/check"
 	"github.com/robinvdvleuten/gravi/draw"
 	"github.com/robinvdvleuten/gravi/hexgrid"
 	"github.com/robinvdvleuten/gravi/notation"
@@ -191,6 +193,20 @@ type item struct {
 // picture is framed on all shapes, hidden ones too, so pictures of the same
 // run line up.
 func Render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Style) string {
+	return render(run, shapes, style, Width, margin)
+}
+
+// Icon draws one part, a tile such as a curve or a launch pad, the way the
+// pictures show it, in an SVG width pixels wide.
+func Icon(elem string, width float64) string {
+	t := &notation.Tile{Elem: elem, X: 1, Y: 1, Orient: catalog.V("3")} // its entry toward the front
+	shapes := []scene.Shape{{Kind: scene.Tile, Elem: t, X: 1, Y: 1, Top: check.TileHeight, Radius: scene.Side() * 0.9}}
+	return render(nil, shapes, func(scene.Shape) Style { return Shown }, width, 1)
+}
+
+// render draws shapes in an SVG width pixels wide; without a run it leaves
+// out the position labels.
+func render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Style, width, margin float64) string {
 	u := scene.Unit
 
 	// frame
@@ -217,17 +233,19 @@ func Render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Sty
 		}
 	}
 	// room for the position labels
-	for x := 0; x <= run.SizeX; x++ {
-		cx, cz := scene.Center(x, 0)
-		grow([3]float64{cx, 0, cz})
+	if run != nil {
+		for x := 0; x <= run.SizeX; x++ {
+			cx, cz := scene.Center(x, 0)
+			grow([3]float64{cx, 0, cz})
+		}
+		for y := 0; y <= run.SizeY; y++ {
+			cx, cz := scene.Center(0, y)
+			grow([3]float64{cx, 0, cz})
+		}
 	}
-	for y := 0; y <= run.SizeY; y++ {
-		cx, cz := scene.Center(0, y)
-		grow([3]float64{cx, 0, cz})
-	}
-	scale := (Width - 2*margin) / (maxX - minX)
+	scale := (width - 2*margin) / (maxX - minX)
 	height := (maxY-minY)*scale + 2*margin
-	c := draw.NewCanvas(Width, math.Ceil(height))
+	c := draw.NewCanvas(width, math.Ceil(height))
 	pc := &picture{scale: scale, tx: margin - minX*scale, ty: margin - minY*scale, doc: c}
 	root := c.Doc.Root
 	// the canvas draws tiles on its own grid; size it like the picture
@@ -308,7 +326,9 @@ func Render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Sty
 		}
 	}
 	pc.badges(shapes, style)
-	pc.labels(run) // last, so tiles at the back do not hide them
+	if run != nil {
+		pc.labels(run) // last, so tiles at the back do not hide them
+	}
 	return c.Doc.XML()
 }
 

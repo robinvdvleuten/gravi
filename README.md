@@ -62,8 +62,9 @@ and, for special tiles such as the launch pad, cannon, catcher and vortex, a
 simple drawing of their green parts (other tiles get gravi's top view
 drawing); tiles are hexagonal blocks there, like in the glTF scene. At
 the foot of every new tower numbered badges tell how many large (gray) and
-small (black) height tiles it has, and the parts list shows those tiles as
-icons. Print the page from the browser for a paper booklet.
+small (black) height tiles it has, and the parts list shows each part with an
+icon: tiles as in the 3D picture, height tiles, levels, rails and marbles as
+small drawings. Print the page from the browser for a paper booklet.
 
 `gravi -o run.gltf gltf run.txt` writes a 3D scene (glTF 2.0) that Blender,
 three.js and most model viewers open. Tiles and height stacks stand at their

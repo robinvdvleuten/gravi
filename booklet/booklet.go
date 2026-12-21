@@ -291,6 +291,42 @@ func block(side int, top, wall string) template.HTML {
 		8+side, 13+side, 13+side, 8+side, wall, top))
 }
 
+// rail draws a rail of n units long with its two bars and end clips.
+func rail(n int) template.HTML {
+	x2 := 4 + 7*n
+	return template.HTML(fmt.Sprintf(`<svg viewBox="0 0 32 24" aria-hidden="true">`+
+		`<g stroke="#5d6470" stroke-linecap="round"><line x1="4" y1="10" x2="%d" y2="10" stroke-width="2.2"/>`+
+		`<line x1="4" y1="15" x2="%d" y2="15" stroke-width="2.2"/>`+
+		`<line x1="4" y1="7" x2="4" y2="18" stroke-width="2.6"/><line x1="%d" y1="7" x2="%d" y2="18" stroke-width="2.6"/></g></svg>`,
+		x2, x2, x2, x2))
+}
+
+// marble is the icon of a ball.
+const marble = template.HTML(`<svg viewBox="0 0 32 24" aria-hidden="true">` +
+	`<circle cx="16" cy="12" r="8" fill="#c4c8ce" stroke="#333" stroke-width=".8"/>` +
+	`<circle cx="13" cy="9" r="2.5" fill="white" fill-opacity=".8"/></svg>`)
+
+// icon returns the picture of part k for the parts list: the tiles as in the
+// 3D pictures, drawn ones for the rest; none for base plates.
+func icon(k string) template.HTML {
+	if i, ok := icons[k]; ok {
+		return i
+	}
+	if r, ok := catalog.Rails[k]; ok {
+		return rail(min(r.Length, 4))
+	}
+	switch k {
+	case "o":
+		return marble
+	case "_", "@", "*", "(", ")", "e":
+		return ""
+	}
+	if _, ok := catalog.Name(k); !ok {
+		return ""
+	}
+	return inline(iso.Icon(k, 64))
+}
+
 // icons are pictures of the parts that are hard to tell apart by name.
 var icons = map[string]template.HTML{
 	"1": block(8, "#a5a6ab", "#7f8085"),
@@ -301,6 +337,8 @@ var icons = map[string]template.HTML{
 		`<polygon points="7,14 9,12 13,12 15,14 13,16 9,16" fill="white" stroke="#6aa9d8" stroke-width=".6"/>` +
 		`<polygon points="17,14 19,12 23,12 25,14 23,16 19,16" fill="white" stroke="#6aa9d8" stroke-width=".6"/></svg>`),
 }
+
+func init() { icons["="] = icons["^"] }
 
 // partList names the counts like gravi's count command, with digit height
 // stacks as large height tiles.
@@ -319,7 +357,7 @@ func partList(c inventory.Counts) []part {
 		if !ok {
 			name = k
 		}
-		out = append(out, part{n[k], name, icons[k]})
+		out = append(out, part{n[k], name, icon(k)})
 	}
 	return out
 }
@@ -403,9 +441,9 @@ svg { width: 100%; height: auto; display: block; }
 .cover, .step { display: grid; grid-template-columns: 5fr 2fr; gap: 1.5rem; align-items: start;
   border-top: 2px solid #ddd; padding: 1.5rem 0; break-inside: avoid; }
 .parts { list-style: none; padding: 0; margin: 0; }
-.parts li { padding: .15rem 0; }
+.parts li { padding: .2rem 0; display: flex; align-items: center; }
 .parts b { display: inline-block; min-width: 2.5rem; }
-.parts .icon { display: inline-block; width: 1.8rem; margin-right: .4rem; vertical-align: middle; }
+.parts .icon { flex: none; width: 2.6rem; margin-right: .5rem; vertical-align: middle; }
 .parts .icon svg { width: 100%; }
 .number { font-size: 2.5rem; font-weight: 700; line-height: 1; }
 .lines { font-size: .85rem; color: #555; padding-left: 1rem; }
