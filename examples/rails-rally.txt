@@ -6,19 +6,19 @@ Level 0
 21 4  # pijler verdieping 2
 25 4  # pijler verdieping 2
 28 2Ce mc
-43 2+Gc  # vangt de vortex-knikkers
-44 2S-f md  # 1e knikker naar kanon, 2e naar links
-45 2Mb mb oSb oSb
-47 2  # pijler verdieping 1
+43 2Gc  # vangt de vortex-knikkers
+44 1+S-f md  # 1e knikker naar kanon, 2e naar links
+45 1+Mb mb oSb oSb
+47 3  # pijler verdieping 1
 4b 1+Cf ld
 53 4  # pijler verdieping 2
 57 +Gd sd  # vangt de vrije val
-74 1+Ca se
-75 2  # pijler verdieping 1
+74 1Ca se
+75 3  # pijler verdieping 1
 76 Ce
 77 Xa
 78 Ce
-79 2  # pijler verdieping 1
+79 3  # pijler verdieping 1
 81 1Cb sd
 82 1Cb
 85 +Xb

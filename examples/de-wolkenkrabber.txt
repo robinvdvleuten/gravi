@@ -17,8 +17,8 @@ a5 1Cb
 Level 1
 67 ^
 55 3  # pijler verdieping 2, staat op verdieping 1
-56 1Cd
-57 1+Ge
+56 +Cd
+57 1Ge
 59 3  # pijler verdieping 2, staat op verdieping 1
 66 +Cc
 67 3  # pijler verdieping 2, staat op verdieping 1
