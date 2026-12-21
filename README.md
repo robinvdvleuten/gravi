@@ -57,8 +57,10 @@ gravi count run.txt            # elements needed and missing
 then numbered steps of at most four positions or rails, each with its parts, a
 3D picture and gravi's top view. In both pictures the earlier steps are faded.
 The 3D picture looks at the board from the front, shows the green and white
-positions of the base plates, every height tile, and gravi's drawing of each
-tile on its top; tiles are hexagonal blocks there, like in the glTF scene. At
+positions of the base plates, every height tile, and on each tile its grooves
+and, for special tiles such as the launch pad, cannon, catcher and vortex, a
+simple drawing of their green parts (other tiles get gravi's top view
+drawing); tiles are hexagonal blocks there, like in the glTF scene. At
 the foot of every new tower numbered badges tell how many large (gray) and
 small (black) height tiles it has, and the parts list shows those tiles as
 icons. Print the page from the browser for a paper booklet.

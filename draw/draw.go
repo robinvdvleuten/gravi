@@ -1054,3 +1054,8 @@ func (c *Canvas) putSplash(x, y, orient int) {
 		c.putArcOrBezier(x, y, orient+o, catalog.TwoBy3, 1/3., 1/5., false, false)
 	}
 }
+
+// TileParts returns how gravi draws the tracks of a tile: pairs of a part
+// letter (a: small arc, A: large arc, I: straight line, C: circle, H: inner
+// hexagon, S: lever) and a direction offset; empty for special tiles.
+func TileParts(elem string) string { return tileParts[elem] }

@@ -2,8 +2,8 @@
 // like the pictures in a building booklet.
 //
 // It draws the shapes of the scene package: the base plates with their
-// positions, height tiles one by one, tiles with gravi's top view drawing on
-// them, transparent levels, rails and marble paths. New towers get numbered
+// positions, height tiles one by one, tiles with their grooves and special
+// parts (or gravi's top view drawing) on them, transparent levels, rails and marble paths. New towers get numbered
 // badges with how many large (gray) and small (black) height tiles they have.
 // The projection is orthographic and shapes are painted back to front.
 package iso
@@ -299,7 +299,9 @@ func Render(run *notation.Run, shapes []scene.Shape, style func(scene.Shape) Sty
 			g.Add("polygon", a)
 		}
 		if it.shape.Kind == scene.Tile && it.shape.Elem != nil {
-			pc.tileDrawing(g, it.shape.Elem, it.top)
+			if !pc.tileTop(g, it.shape, it.top) {
+				pc.tileDrawing(g, it.shape.Elem, it.top)
+			}
 		}
 		if it.shape.Kind == scene.Ground {
 			pc.cells(run)
