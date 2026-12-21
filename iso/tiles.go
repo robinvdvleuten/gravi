@@ -2,6 +2,7 @@ package iso
 
 import (
 	"fmt"
+	"hash/fnv"
 	"math"
 	"sort"
 
@@ -131,10 +132,14 @@ func (t *tile) flush() {
 	if len(t.tracks) == 0 {
 		return
 	}
-	t.pc.clips++
-	id := fmt.Sprintf("tile%d", t.pc.clips)
+	// the id comes from the outline, so that pictures put together in one
+	// page cannot clip with another picture's outline
+	outline := t.pc.points(t.hex(t.r, 0))
+	h := fnv.New64a()
+	h.Write([]byte(outline))
+	id := fmt.Sprintf("tile%x", h.Sum64())
 	cp := t.g.Add("clipPath", draw.Attrs{"id": id})
-	cp.Add("polygon", draw.Attrs{"points": t.pc.points(t.hex(t.r, 0))})
+	cp.Add("polygon", draw.Attrs{"points": outline})
 	g := t.g.Add("g", draw.Attrs{"clip-path": "url(#" + id + ")"})
 	for pass := 0; pass < 2; pass++ {
 		for _, tr := range t.tracks {

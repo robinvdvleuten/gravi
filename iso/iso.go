@@ -63,7 +63,6 @@ func facing(n [3]float64) bool {
 type picture struct {
 	scale, tx, ty float64
 	doc           *draw.Canvas
-	clips         int // clip paths made, for their ids
 }
 
 func project(p [3]float64) (float64, float64) {
