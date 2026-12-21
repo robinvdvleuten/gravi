@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"sort"
 
 	"github.com/robinvdvleuten/gravi/catalog"
 	"github.com/robinvdvleuten/gravi/check"
@@ -270,7 +271,15 @@ func Write(w io.Writer, run *notation.Run, s *sim.Sim) error {
 			if t.Elem == "=" {
 				radius = 1
 			}
+			var cells [][2]int
 			for p := range hexgrid.Footprint(t.X, t.Y, radius) {
+				cells = append(cells, p)
+			}
+			// map order is random; sort so the same run always gives the same file
+			sort.Slice(cells, func(i, j int) bool {
+				return cells[i][0] < cells[j][0] || cells[i][0] == cells[j][0] && cells[i][1] < cells[j][1]
+			})
+			for _, p := range cells {
 				prism(fmt.Sprintf("level %d at %s", t.Level, hexgrid.Num2Pos(p[0], p[1], false, false)),
 					meshLevel, p[0], p[1], z-1, z, 1)
 			}

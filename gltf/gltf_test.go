@@ -56,6 +56,11 @@ func TestWrite(t *testing.T) {
 		if err := gltf.Write(&buf, res.Run, s); err != nil {
 			t.Fatalf("%s: %v", f, err)
 		}
+		var again bytes.Buffer
+		gltf.Write(&again, res.Run, s)
+		if !bytes.Equal(buf.Bytes(), again.Bytes()) {
+			t.Fatalf("%s: two exports of the same run differ", f)
+		}
 		var d scene
 		if err := json.Unmarshal(buf.Bytes(), &d); err != nil {
 			t.Fatalf("%s: %v", f, err)

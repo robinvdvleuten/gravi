@@ -57,6 +57,7 @@ three.js and most model viewers open. Tiles and height stacks stand at their
 real heights, transparent levels are see-through, and every marble's path is a
 bar in its color. Tile shapes are simplified to hexagonal blocks, rails are
 straight bars, and the tile size (4.7 cm across) is an estimate.
+`examples/` has the scene of every example run next to its notation.
 
 `count` compares with your material, given as a file:
 
