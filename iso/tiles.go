@@ -90,7 +90,6 @@ func (pc *picture) tileTop(g *draw.Element, s *scene.Shape, top float64) bool {
 		t.insert("#b4b9bf")
 	case "Z": // landing: a flat green insert
 		t.insert(green)
-		t.polygon(t.hex(t.r*0.5, 0.0006), "#9bd65a", up)
 	case "G": // catcher: green insert with a rim around its back
 		t.insert(green)
 		t.catcher()
@@ -99,8 +98,12 @@ func (pc *picture) tileTop(g *draw.Element, s *scene.Shape, top float64) bool {
 		t.half(t.o)
 		t.flush()
 		t.hood()
-	case "P": // splash: a raised green hump with three ways down
+	case "P": // splash: high walls outside, a low three-way channel inside
 		t.insert(green)
+		for _, d := range []int{1, 3, 5} {
+			t.half(t.o + d)
+		}
+		t.flush()
 		t.splash()
 	default:
 		return false
@@ -383,7 +386,7 @@ func (t *tile) catcher() {
 	}
 	ps = append(ps, t.at(o+5.5, t.r*0.8, 0))
 	for i := range ps {
-		hs = append(hs, 0.009*math.Min(1, 2.2*math.Sin(math.Pi*float64(i)/float64(len(ps)-1))))
+		hs = append(hs, 0.006*math.Min(1, 2.2*math.Sin(math.Pi*float64(i)/float64(len(ps)-1))))
 	}
 	type quad struct {
 		pts   [][3]float64
@@ -434,54 +437,32 @@ func (t *tile) hood() {
 	}
 }
 
-// splash draws the raised hump of a splash: high at three corners, with a
-// sloping scoop down to each of the three edges between them.
+// splash draws the walls of a splash: three high blocks along the outside,
+// with a low three-way channel between them from the middle to its exits.
 func (t *tile) splash() {
-	const h = 0.006
-	var top [][3]float64
-	type ramp struct {
+	const h, hw = 0.008, 0.008 // wall height, half the channel width
+	in := t.r * 0.8            // corner radius of the insert
+	o := float64(t.o)
+	// point on the insert edge e, hw from its middle toward corner e+side/2
+	onEdge := func(e, side float64) [3]float64 {
+		m, c := t.at(e, in*math.Sqrt(3)/2, 0), t.at(e+side/2, in, 0)
+		l := math.Hypot(c[0]-m[0], c[2]-m[2])
+		return [3]float64{m[0] + hw*(c[0]-m[0])/l, t.top, m[2] + hw*(c[2]-m[2])/l}
+	}
+	type block struct {
 		pts   [][3]float64
 		depth float64
 	}
-	var ramps []ramp
-	var walls [][2][3]float64
+	var bs []block
 	for k := 0; k < 3; k++ {
-		e := float64(t.o + 2*k + 1) // a way down
-		p1, p2 := t.at(e-0.5, t.r*0.8, 0), t.at(e+0.5, t.r*0.8, 0)
-		m := t.at(e, t.r*0.3, 0)
-		var c [3]float64
-		for i := range c {
-			c[i] = 2*m[i] - (p1[i]+p2[i])/2
-		}
-		var curve [][3]float64
-		for i := 0; i <= 10; i++ {
-			u := float64(i) / 10
-			var q [3]float64
-			for j := range q {
-				q[j] = (1-u)*(1-u)*p1[j] + 2*u*(1-u)*c[j] + u*u*p2[j]
-			}
-			curve = append(curve, raise(q, h))
-		}
-		top = append(top, curve...)
-		r := append([][3]float64(nil), curve...)
-		r = append(r, p2, t.at(e, t.apothem()*0.92, 0), p1)
-		mid := t.at(e, t.r*0.5, 0)
-		ramps = append(ramps, ramp{r, depth(mid[0], mid[2])})
-		walls = append(walls, [2][3]float64{p2, t.at(e+1.5, t.r*0.8, 0)})
+		e := o + float64(2*k) // a high edge, between the exits e-1 and e+1
+		ps := [][3]float64{onEdge(e-1, 1), t.at(e-0.5, in, 0), t.at(e+0.5, in, 0), onEdge(e+1, -1),
+			t.at(e, hw/math.Sin(math.Pi/3), 0)}
+		c := t.at(e, in*0.6, 0)
+		bs = append(bs, block{ps, depth(c[0], c[2])})
 	}
-	for _, w := range walls {
-		t.wall(w[:], h, green, false)
-	}
-	center := depth(t.cx, t.cz)
-	for _, r := range ramps {
-		if r.depth < center {
-			t.polygon(r.pts, "#9ad85a", up)
-		}
-	}
-	t.polygon(top, green, up)
-	for _, r := range ramps {
-		if r.depth >= center {
-			t.polygon(r.pts, "#6aa82e", up)
-		}
+	sort.Slice(bs, func(i, j int) bool { return bs[i].depth < bs[j].depth })
+	for _, b := range bs {
+		t.prism(b.pts, h, green)
 	}
 }
