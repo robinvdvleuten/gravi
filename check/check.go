@@ -343,6 +343,7 @@ type Severity int
 
 const (
 	Info Severity = iota
+	Hint          // may well work, but look at it when building
 	Warning
 	Error
 )
@@ -353,6 +354,8 @@ func (s Severity) String() string {
 		return "error"
 	case Warning:
 		return "warning"
+	case Hint:
+		return "hint"
 	}
 	return "info"
 }
@@ -360,7 +363,7 @@ func (s Severity) String() string {
 // Finding is a problem found in a run.
 type Finding struct {
 	Severity Severity
-	Code     string // uphill, rail-height, collision, headroom, step, flat, catcher, steep, cannon, splash, board, edge
+	Code     string // uphill, rail-height, collision, headroom, step, flat, catcher, steep, cannon, splash, board, edge, unproven
 	X, Y     int
 	Message  string
 }
@@ -405,6 +408,7 @@ func Run(run *notation.Run, s *sim.Sim, relative bool) []Finding {
 		c.steps(s)
 		c.flat(s)
 		c.cannons(s)
+		c.unproven(s)
 	}
 	c.splashes()
 	c.plates()
@@ -431,7 +435,7 @@ func (c *checker) rails() {
 			c.add(Warning, "rail-height", t1.X, t1.Y, "%s from %s to %s has a height difference of %s units, outside its range %d..%d",
 				catalog.Label(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), perl.FmtNum(diff), spec.ZMin, spec.ZMax)
 		} else if r.Elem == "s" && diff > MaxShortDrop {
-			c.add(Info, "steep", t1.X, t1.Y, "%s from %s to %s bridges %s units, the most it can: it may not reach; use a longer rail or two rails",
+			c.add(Hint, "steep", t1.X, t1.Y, "%s from %s to %s bridges %s units, the most it can: it may not reach; use a longer rail or two rails",
 				catalog.Label(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), perl.FmtNum(diff))
 		}
 		if !straight[r.Elem] || spec.Length < 2 {

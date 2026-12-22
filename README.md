@@ -106,8 +106,6 @@ Besides gravi's own checks of the notation and the marble paths,
 * marbles that leave a catcher and do not roll down a rail next: they come out
   slowly and stop, above all in a switch (a cannon next to the catcher or a
   short way to the landing is fine);
-* with `-v`, short rails that bridge 5 units: the most they can, and in a real
-  run one did not reach;
 * splash sides that send a marble nowhere;
 * a sharp bend as the first bend after a magnetic cannon: the marble comes
   out so fast that only the wide track of a curve holds it;
@@ -115,6 +113,14 @@ Besides gravi's own checks of the notation and the marble paths,
   in a position or a base plate line, which makes pictures and booklets huge;
 * a tile in the last row of an even column: the base plates have only half a
   position there, so the tile hangs over the edge.
+
+It also gives hints, which `-q` hides. These spots may well work, so try them
+first when you build:
+
+* two tiles in a row that none of Ravensburger's booklet plans combine this
+  way, such as a switch straight into a magnetic cannon;
+* short rails that bridge 5 units: the most they can, and in a real run one
+  did not reach.
 
 With `-v` it also shows the assumptions behind these checks.
 

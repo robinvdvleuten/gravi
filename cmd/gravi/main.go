@@ -203,7 +203,7 @@ func (a *app) check(files []string) error {
 			}
 			findings := check.Run(res.Run, s, a.o.relative)
 			for _, f := range findings {
-				if f.Severity == check.Info && !a.o.verbose {
+				if f.Severity == check.Info && !a.o.verbose || f.Severity == check.Hint && a.o.quiet {
 					continue
 				}
 				fmt.Fprintln(a.out, f)

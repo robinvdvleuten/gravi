@@ -30,7 +30,7 @@ func TestBookletRunsAreClean(t *testing.T) {
 	}
 	for _, f := range files {
 		for _, x := range findings(t, f) {
-			if x.Severity > check.Info {
+			if x.Severity > check.Hint {
 				t.Errorf("%s: %s", f, x)
 			}
 		}
@@ -66,7 +66,7 @@ func TestExamplesAreClean(t *testing.T) {
 	files, _ := filepath.Glob("../examples/*.txt")
 	for _, f := range files {
 		for _, x := range findings(t, f) {
-			if x.Severity > check.Info || x.Code == "steep" {
+			if x.Severity > check.Hint || x.Code == "steep" {
 				t.Errorf("%s: %s", f, x)
 			}
 		}
@@ -110,6 +110,17 @@ func TestSlowOutOfCatcher(t *testing.T) {
 		if n := codes(t, pillars+c.ground+top)["catcher"]; (n > 0) != c.found {
 			t.Errorf("%s: %d findings", c.name, n)
 		}
+	}
+}
+
+// Building De Grote Tocht, the marble stopped in the switch next to the
+// catcher: Ravensburger never puts them side by side.
+func TestUnprovenCombination(t *testing.T) {
+	const pillars, top = "unproven\n21 4\n25 4\n53 4\n", "Level 1\n33 ^\n23 +Ad sd\n43 Va\n"
+	next := codes(t, pillars+"43 1Gc\n44 1S-f\n"+top)["unproven"]
+	rail := codes(t, pillars+"43 2Gc sc\n55 1S-f\n"+top)["unproven"]
+	if next != rail+1 {
+		t.Errorf("%d hints with the switch next to the catcher, %d with a rail between them; want one more", next, rail)
 	}
 }
 
