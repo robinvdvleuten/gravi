@@ -6,7 +6,7 @@ Level 0
 21 4  # pijler verdieping 2
 25 4  # pijler verdieping 2
 28 2Ce mc
-43 1Gc  # vangt de vortex-knikkers
+32 2Gc sc  # vangt de vortex-knikkers, korte rail omlaag de wissel in
 44 1S-f md  # 1e knikker naar kanon, 2e naar links
 45 1Mb mb oSb oSb
 47 3  # pijler verdieping 1
@@ -35,14 +35,12 @@ Level 1
 76 +Cf ma
 Level 2
 33 ^
-13 +Cb sc
-25 Cf
-32 Cb
-33 1+Aa sa sc se  # start: 3 knikkers via 3 korte rails
-34 Cd
-35 Ca
-41 Ca
-42 Ce
-43 Vc
-44 Ce
-45 Xc lc
+12 +Cc sd
+21 +Ca
+25 Cc
+32 Va
+33 1+Ab sb sd sf  # start: 3 knikkers via 3 korte rails
+35 Xa
+42 Cc
+45 Cc lc
+53 Ce

@@ -60,12 +60,13 @@ func TestSteps(t *testing.T) {
 	}
 }
 
-// The example runs are meant to be built: no warnings.
+// The example runs are meant to be built: no warnings, no short rails that
+// only just reach.
 func TestExamplesAreClean(t *testing.T) {
 	files, _ := filepath.Glob("../examples/*.txt")
 	for _, f := range files {
 		for _, x := range findings(t, f) {
-			if x.Severity > check.Info {
+			if x.Severity > check.Info || x.Code == "steep" {
 				t.Errorf("%s: %s", f, x)
 			}
 		}
@@ -92,6 +93,32 @@ func TestFlat(t *testing.T) {
 	}
 	if codes(t, "flat\n11 1Ad\n21 1Xa\n31 1Xa\n41 1Xa\n51 1Xa sd\n71 Za\n")["flat"] != 0 {
 		t.Error("four positions on one height reported")
+	}
+}
+
+// A marble falls through a vortex into a catcher at 43.
+func TestSlowOutOfCatcher(t *testing.T) {
+	const pillars, top = "catcher\n21 4\n25 4\n53 4\n", "Level 1\n33 ^\n23 +Ad sd\n43 Va\n"
+	for _, c := range []struct {
+		name, ground string
+		found        bool
+	}{
+		{"switch next to the catcher", "43 1Gc\n44 1S-f\n45 1Mb\n", true},
+		{"rail down to the switch", "43 2Gc sc\n55 1S-f\n46 1Mb\n", false},
+		{"short last stretch", "43 Gc\n44 Zc\n", false},
+	} {
+		if n := codes(t, pillars+c.ground+top)["catcher"]; (n > 0) != c.found {
+			t.Errorf("%s: %d findings", c.name, n)
+		}
+	}
+}
+
+func TestSteepShortRail(t *testing.T) {
+	if codes(t, "steep\n11 2+Cd sd\n31 Za\n")["steep"] != 1 {
+		t.Error("short rail bridging 5 units not reported")
+	}
+	if codes(t, "steep\n11 2Cd sd\n31 Za\n")["steep"] != 0 {
+		t.Error("short rail bridging 4 units reported")
 	}
 }
 

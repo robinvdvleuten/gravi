@@ -44,6 +44,16 @@ var (
 	// down and roll longer.
 	MaxFlat    = 4
 	MaxFlatEnd = 7
+	// A marble leaves a catcher slowly. In Ravensburger's plans it always
+	// rolls down a rail next, or straight into a cannon; a switch next to a
+	// catcher stops it (found building De Grote Tocht). A short last stretch
+	// to a landing works.
+	MaxFlatCatcher    = 0
+	MaxFlatCatcherEnd = 4
+
+	// Height a short rail bridges easily. Ravensburger's plans go to 5, but
+	// a short rail with 5 did not reach when building De Grote Tocht.
+	MaxShortDrop = 4.0
 
 	// Height a marble gains from the ramp of the launch pad and from the slope
 	// inside a catcher, used when checking that a marble never ends higher than
@@ -62,6 +72,8 @@ var Assumptions = []string{
 	"a board has no more empty base plates than base plates with tiles",
 	"the last row of the even columns is only half on the base plates",
 	"a marble rolls at most 4 positions on one height before it drops, 7 on its last stretch",
+	"out of a catcher a marble must roll down a rail first, unless it ends within 4 positions without a switch",
+	"a short rail bridges 4 units easily, 5 only just",
 	"the first bend after a magnetic cannon must be the wide track of a curve",
 }
 
@@ -147,11 +159,22 @@ func (c *checker) flat(s *sim.Sim) {
 		if len(p) < 2 {
 			continue
 		}
-		n, start, prev := 0, p[0], p[0]
+		n, start, prev, toSwitch := 0, p[0], p[0], false
 		end := func(last sim.Point, final bool) {
 			limit := MaxFlat
 			if final {
 				limit = MaxFlatEnd
+			}
+			if start.Sym == "G" {
+				limit = MaxFlatCatcher
+				if final && !toSwitch {
+					limit = MaxFlatCatcherEnd
+				}
+				if n > limit {
+					c.add(Warning, "catcher", start.X, start.Y, "%smarble %d comes slowly out of the catcher at %s and rolls on without dropping to %s: it may stop there; let a rail run down from the catcher",
+						c.color(id), id, c.pos(start.X, start.Y), c.pos(last.X, last.Y))
+				}
+				return
 			}
 			if n > limit {
 				c.add(Warning, "flat", start.X, start.Y, "%smarble %d rolls %d positions on height %s from %s to %s without dropping, more than the %d in Ravensburger's plans: it may stop halfway",
@@ -165,7 +188,7 @@ func (c *checker) flat(s *sim.Sim) {
 			if q.X == prev.X && q.Y == prev.Y { // falls or stops where it is
 				if q.Z < prev.Z {
 					end(prev, false)
-					n, start = 0, q
+					n, start, toSwitch = 0, q, false
 				}
 				prev = q
 				continue
@@ -173,9 +196,10 @@ func (c *checker) flat(s *sim.Sim) {
 			// a rail counts as one position: its smooth track keeps the speed
 			if q.Z != prev.Z {
 				end(prev, false)
-				n, start = 0, q
+				n, start, toSwitch = 0, q, false
 			} else {
 				n++
+				toSwitch = toSwitch || q.Sym == "S"
 			}
 			prev = q
 		}
@@ -336,7 +360,7 @@ func (s Severity) String() string {
 // Finding is a problem found in a run.
 type Finding struct {
 	Severity Severity
-	Code     string // uphill, rail-height, collision, headroom, step, flat, cannon, splash, board, edge
+	Code     string // uphill, rail-height, collision, headroom, step, flat, catcher, steep, cannon, splash, board, edge
 	X, Y     int
 	Message  string
 }
@@ -406,6 +430,9 @@ func (c *checker) rails() {
 		if spec.ZMax > 0 && (diff < float64(spec.ZMin) || diff > float64(spec.ZMax)) {
 			c.add(Warning, "rail-height", t1.X, t1.Y, "%s from %s to %s has a height difference of %s units, outside its range %d..%d",
 				catalog.Label(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), perl.FmtNum(diff), spec.ZMin, spec.ZMax)
+		} else if r.Elem == "s" && diff > MaxShortDrop {
+			c.add(Info, "steep", t1.X, t1.Y, "%s from %s to %s bridges %s units, the most it can: it may not reach; use a longer rail or two rails",
+				catalog.Label(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), perl.FmtNum(diff))
 		}
 		if !straight[r.Elem] || spec.Length < 2 {
 			continue

@@ -4,13 +4,13 @@ Author Claude voor Robin
 Source alleen GraviTrax Starter Set
 Level 0
 37 3  # pijler verdieping 1
-62 1Cd sd
-63 1Ce
+62 +Cd sd
+63 +Ce
 65 3  # pijler verdieping 1
 69 3  # pijler verdieping 1
-75 1Mf sf oSf oSf
-76 1S-b sd
-77 1Ge
+68 1Ge se  # vanger, met een korte rail omlaag de wissel in
+75 +Mf sf oSf oSf
+76 +S-b sd
 82 Cf
 83 Ce
 84 Cb
@@ -20,13 +20,12 @@ Level 0
 Level 1
 57 ^
 45 3  # pijler verdieping 2, staat op verdieping 1
-47 +Gc  # vangt de vortex-knikkers
-48 +Cf
+47 1Gc sc  # vangt de vortex-knikkers, korte rail omlaag
 49 3  # pijler verdieping 2, staat op verdieping 1
 57 3  # pijler verdieping 2, staat op verdieping 1
-58 +Ca
-67 +Cd
-77 +Da
+58 Cd
+59 Cd
+68 Da
 Level 2
 37 ^
 17 +Cb sc

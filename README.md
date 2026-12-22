@@ -103,9 +103,14 @@ Besides gravi's own checks of the notation and the marble paths,
 * marbles rolling more than 4 positions on one height (7 on their last
   stretch) before they drop: longer than in any of Ravensburger's plans, and
   in a real run they stop halfway;
+* marbles that leave a catcher and do not roll down a rail next: they come out
+  slowly and stop, above all in a switch (a cannon next to the catcher or a
+  short way to the landing is fine);
+* with `-v`, short rails that bridge 5 units: the most they can, and in a real
+  run one did not reach;
 * splash sides that send a marble nowhere;
 * a sharp bend as the first bend after a magnetic cannon: the marble comes
-  out so fast that only the wide track of a curve holds it.
+  out so fast that only the wide track of a curve holds it;
 * a board with more empty base plates than plates with tiles: usually a typo
   in a position or a base plate line, which makes pictures and booklets huge;
 * a tile in the last row of an even column: the base plates have only half a

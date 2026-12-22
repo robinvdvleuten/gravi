@@ -4,14 +4,12 @@ Author Claude voor Robin
 Source alleen GraviTrax Starter Set
 Level 0
 13 5  # pijler verdieping 2
-15 1Cb
-16 1Cf
-24 1Cd
-25 1Ca
-26 1Md sd oSd oSd
-34 1Ca
+16 1Cc
+25 1Cd
+26 1Md md oSd oSd
+35 1Ca
 41 5  # pijler verdieping 2
-43 1Gb
+43 2+Gb sb  # vanger, met een korte rail omlaag naar het kanon
 45 5  # pijler verdieping 2
 55 2+  # pijler verdieping 1
 59 2+  # pijler verdieping 1
@@ -22,10 +20,9 @@ Level 0
 87 2+  # pijler verdieping 1
 Level 1
 67 ^
-46 +Cc
-48 +Cc
-57 +Cb
-58 +Xa sd
+56 +Cc
+58 +Cc sd
+67 +Cb
 65 Dc
 66 Cf
 76 Cf
