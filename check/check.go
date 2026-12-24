@@ -37,6 +37,12 @@ var (
 	// above it rests on the arch (found building De Grote Tocht).
 	MinClearanceCannon = 6.0
 
+	// Depth of the track of a rail below the top of a transparent level when
+	// the rail runs under it: the smallest in gravi's tested example runs. A
+	// rail over a level never dips below its top (found building De
+	// Kettingreactie, where the edge of the level pushed a rail up).
+	RailUnderLevel = 5.0
+
 	// Positions a marble rolls on one height before it must drop again (a
 	// rail counts as one position): the longest stretches in the runs of
 	// Ravensburger's construction plan booklets (t_basic_*, t_vertical_*).
@@ -71,6 +77,7 @@ var Assumptions = []string{
 	"room under a level: at least 5 units, 4 for a catcher (tightest tested examples)",
 	"a marble from the launch pad can climb at most 2 units above the pad, from a catcher 1 unit",
 	"room under a level for a magnetic cannon: at least 6 units",
+	"a rail runs over a transparent level or at least 5 units below its top",
 	"a board has no more empty base plates than base plates with tiles",
 	"the last row of the even columns is only half on the base plates",
 	"a marble rolls at most 4 positions on one height before it drops, 7 on its last stretch",
@@ -453,6 +460,7 @@ func (c *checker) rails() {
 		if !straight[r.Elem] || spec.Length < 2 {
 			continue
 		}
+		c.railLevels(*t1, *t2, r, z1, z2, spec.Length)
 		// positions the rail passes over
 		for k := 1; k < spec.Length; k++ {
 			x, y := hexgrid.ToPosition(t1.X, t1.Y, r.Dir, k)
@@ -480,18 +488,56 @@ func (c *checker) rails() {
 	}
 }
 
-// headroom checks tiles and rails below transparent levels.
+// radius of the transparent levels.
+func radius(elem string) int {
+	if elem == "=" {
+		return 1
+	}
+	return 2
+}
+
+// railLevels finds a transparent level in the way of a rail: the rail climbs
+// from below the level to a tile on it and hits its edge, or it runs under the
+// level without room for a marble.
+func (c *checker) railLevels(t1, t2 tile, r notation.Rail, z1, z2 float64, length int) {
+	// The rail hangs between the edges of its two tiles, half a position from
+	// their centers.
+	at := func(pos float64) float64 { return z1 + (z2-z1)*(pos-0.5)/float64(length-1) }
+	for _, p := range c.run.Tiles {
+		if p.Elem != "^" && p.Elem != "=" {
+			continue
+		}
+		cover := hexgrid.Footprint(p.X, p.Y, radius(p.Elem))
+		for k := 1; k < length; k++ {
+			x, y := hexgrid.ToPosition(t1.X, t1.Y, r.Dir, k)
+			if !cover[[2]int{x, y}] {
+				continue
+			}
+			a, b := at(float64(k)-0.5)-float64(p.Z), at(float64(k)+0.5)-float64(p.Z)
+			low, high := min(a, b), max(a, b)
+			if low >= 0 || high <= -RailUnderLevel {
+				continue
+			}
+			if high < 0 {
+				c.add(Warning, "headroom", x, y, "%s from %s to %s runs %s units below the top of transparent level %d at %s; the tightest tested example has %s: check that a marble fits",
+					catalog.Label(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), perl.FmtNum(-high), p.Level, c.pos(x, y), perl.FmtNum(RailUnderLevel))
+				break
+			}
+			c.add(Error, "collision", x, y, "%s from %s to %s hits transparent level %d at %s: raise the rail by %s units there, or let it pass outside the level",
+				catalog.Label(r.Elem), c.pos(t1.X, t1.Y), c.pos(t2.X, t2.Y), p.Level, c.pos(x, y), perl.FmtNum(-low))
+			break
+		}
+	}
+}
+
+// headroom checks tiles below transparent levels.
 func (c *checker) headroom() {
 	for _, p := range c.run.Tiles {
 		if p.Elem != "^" && p.Elem != "=" {
 			continue
 		}
-		radius := 2
-		if p.Elem == "=" {
-			radius = 1
-		}
 		plateBottom := float64(p.Z) - 1
-		cover := hexgrid.Footprint(p.X, p.Y, radius)
+		cover := hexgrid.Footprint(p.X, p.Y, radius(p.Elem))
 		for _, t := range c.run.Tiles {
 			if t.Level >= p.Level || !cover[[2]int{t.X, t.Y}] {
 				continue

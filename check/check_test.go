@@ -216,6 +216,23 @@ func TestCannonHeadroom(t *testing.T) {
 	t.Error("cannon without room for its arch not reported")
 }
 
+// Building De Kettingreactie, the rail from the cannon up to level 1 lay on
+// the edge of the level and did not click into its tiles.
+func TestRailHitsLevel(t *testing.T) {
+	const level = "Level 1\n67 ^\n56 "
+	for _, c := range []struct {
+		name, run string
+		found     bool
+	}{
+		{"edge above the rail", "rails\n55 2+\n59 2+\n87 2+\n26 1Md md oSd oSd\n" + level + "1Cc\n", true},
+		{"rail over the edge", "rails\n55 2+\n59 2+\n87 2+\n26 2Md md oSd oSd\n" + level + "2Cc\n", false},
+	} {
+		if n := codes(t, c.run)["collision"]; (n > 0) != c.found {
+			t.Errorf("%s: %d findings", c.name, n)
+		}
+	}
+}
+
 func TestRailThroughPillar(t *testing.T) {
 	var found bool
 	for _, x := range findings(t, "../testdata/runs/wf_max_elems") {

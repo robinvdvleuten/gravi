@@ -93,7 +93,8 @@ Besides gravi's own checks of the notation and the marble paths,
 `gravi check` reports:
 
 * rails a marble would have to roll up higher than it started;
-* straight rails that run through a tile or a height stack;
+* straight rails that run through a tile, a height stack or the edge of a
+  transparent level;
 * tiles with less room under a transparent level than in any of gravi's tested
   example runs; a magnetic cannon needs 6 units for its arch;
 * rails whose height difference is outside the range in gravi's rail table;
