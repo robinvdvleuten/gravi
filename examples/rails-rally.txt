@@ -5,7 +5,7 @@ Source alleen GraviTrax Starter Set
 Level 0
 21 4  # pijler verdieping 2
 25 4  # pijler verdieping 2
-28 2Ce mc
+28 4Ce mc  # de kanonbal gaat eerst flink omhoog
 32 2Gc sc  # vangt de vortex-knikkers, korte rail omlaag de wissel in
 44 1S-f md  # 1e knikker naar kanon, 2e naar links
 45 1Mb mb oSb oSb

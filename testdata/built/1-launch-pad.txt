@@ -1,0 +1,15 @@
+Name Test 1 Launch pad
+# curves passed in 5 tries: 6 5 7 6 6
+Level 0
+31 Aa oRc
+32 Cb
+33 Ce
+34 Cb
+35 Ce
+36 Cb
+37 Ce
+38 Cb
+39 Ce
+3a Cb
+3b Ce
+3c Zc

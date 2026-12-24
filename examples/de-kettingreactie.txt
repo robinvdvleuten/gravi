@@ -20,9 +20,9 @@ Level 0
 87 2+  # pijler verdieping 1
 Level 1
 67 ^
-56 +Cc
-58 +Cc sd
-67 +Cb
+56 1Cc  # de kanonbal gaat eerst flink omhoog
+58 1Cc sd
+67 1Cb
 65 Dc
 66 Cf
 76 Cf

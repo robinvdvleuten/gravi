@@ -61,12 +61,12 @@ func TestSteps(t *testing.T) {
 }
 
 // The example runs are meant to be built: no warnings, no short rails that
-// only just reach.
+// only just reach, and cannons that shoot their marble well upwards.
 func TestExamplesAreClean(t *testing.T) {
 	files, _ := filepath.Glob("../examples/*.txt")
 	for _, f := range files {
 		for _, x := range findings(t, f) {
-			if x.Severity > check.Hint || x.Code == "steep" {
+			if x.Severity > check.Hint || x.Code == "steep" || x.Code == "cannon" {
 				t.Errorf("%s: %s", f, x)
 			}
 		}
@@ -105,7 +105,7 @@ func TestSlowOutOfCatcher(t *testing.T) {
 	}{
 		{"switch next to the catcher", "43 1Gc\n44 1S-f\n45 1Mb\n", true},
 		{"rail down to the switch", "43 2Gc sc\n55 1S-f\n46 1Mb\n", false},
-		{"short last stretch", "43 Gc\n44 Zc\n", false},
+		{"curves to the landing", "43 Gc\n44 Cb\n45 Ce\n46 Zc\n", false},
 	} {
 		if n := codes(t, pillars+c.ground+top)["catcher"]; (n > 0) != c.found {
 			t.Errorf("%s: %d findings", c.name, n)
@@ -130,6 +130,43 @@ func TestSteepShortRail(t *testing.T) {
 	}
 	if codes(t, "steep\n11 2Cd sd\n31 Za\n")["steep"] != 0 {
 		t.Error("short rail bridging 4 units reported")
+	}
+}
+
+// The warnings agree with what happened when the test runs were built.
+func TestBuiltRuns(t *testing.T) {
+	want := map[string]string{
+		"1-launch-pad":    "flat",
+		"2-switch":        "",
+		"3-switch-cannon": "cannon", // it fires, onto the same level rail as in 4
+		"4-cannon":        "cannon",
+		"5-junctions":     "",
+		"6-catcher":       "",
+	}
+	files, _ := filepath.Glob("../testdata/built/*.txt")
+	if len(files) != len(want) {
+		t.Errorf("%d built runs, want %d", len(files), len(want))
+	}
+	for name, code := range want {
+		var got []string
+		for _, x := range findings(t, "../testdata/built/"+name+".txt") {
+			if x.Severity > check.Hint {
+				got = append(got, x.Code)
+			}
+		}
+		if s := strings.Join(got, " "); s != code {
+			t.Errorf("%s: warnings %q, want %q", name, s, code)
+		}
+	}
+}
+
+// A marble from the cannon at 51 climbs to a wide bend at 21.
+func TestClimbAfterCannon(t *testing.T) {
+	for height, want := range map[string]int{"2": 1, "3": 0} {
+		run := "climb\n71 +Aa sa\n51 Ma oSa oSa ma\n21 " + height + "Cd\n12 " + height + "Za\n"
+		if n := codes(t, run)["cannon"]; n != want {
+			t.Errorf("curve on %s large tiles: %d findings, want %d", height, n, want)
+		}
 	}
 }
 

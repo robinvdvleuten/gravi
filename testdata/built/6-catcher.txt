@@ -1,0 +1,19 @@
+Name Test 6 Vortex and catcher
+# curves passed after the catcher in 5 tries: always all 6
+Level 0
+21 3
+25 3
+53 3
+43 Gc
+44 Cb
+45 Ce
+46 Cb
+47 Ce
+48 Cb
+49 Ce
+4a Zc
+Level 1
+33 ^
+13 +Ad oRd sd
+33 Xa
+43 Va

@@ -44,12 +44,14 @@ var (
 	// down and roll longer.
 	MaxFlat    = 4
 	MaxFlatEnd = 7
-	// A marble leaves a catcher slowly. In Ravensburger's plans it always
-	// rolls down a rail next, or straight into a cannon; a switch next to a
-	// catcher stops it (found building De Grote Tocht). A short last stretch
-	// to a landing works.
-	MaxFlatCatcher    = 0
-	MaxFlatCatcherEnd = 4
+	// From the launch pad a marble rolled through 5 to 7 curves on one height
+	// before it stopped (testdata/built/1-launch-pad).
+	MaxFlatLaunch = 5
+
+	// Height a marble from a magnetic cannon climbs before its first bend. On
+	// a level rail it flew out of the wide track of a curve each time
+	// (testdata/built/4-cannon); in Ravensburger's plans it climbs 6 or more.
+	MinCannonClimb = 6.0
 
 	// Height a short rail bridges easily. Ravensburger's plans go to 5, but
 	// a short rail with 5 did not reach when building De Grote Tocht.
@@ -72,9 +74,10 @@ var Assumptions = []string{
 	"a board has no more empty base plates than base plates with tiles",
 	"the last row of the even columns is only half on the base plates",
 	"a marble rolls at most 4 positions on one height before it drops, 7 on its last stretch",
-	"out of a catcher a marble must roll down a rail first, unless it ends within 4 positions without a switch",
+	"from the launch pad a marble rolls at most 5 positions on one height",
+	"out of a catcher a marble must roll down a rail before it comes to a switch",
 	"a short rail bridges 4 units easily, 5 only just",
-	"the first bend after a magnetic cannon must be the wide track of a curve",
+	"the first bend after a magnetic cannon must be the wide track of a curve, 6 units above the cannon",
 }
 
 // energy follows each marble: a marble that starts on a launch pad (or rolls
@@ -161,23 +164,23 @@ func (c *checker) flat(s *sim.Sim) {
 		}
 		n, start, prev, toSwitch := 0, p[0], p[0], false
 		end := func(last sim.Point, final bool) {
+			// A switch needs more speed than a catcher gives: next to one it
+			// stopped the marble (found building De Grote Tocht). Curves are
+			// fine (testdata/built/6-catcher).
+			if start.Sym == "G" && toSwitch {
+				c.add(Warning, "catcher", start.X, start.Y, "%smarble %d comes slowly out of the catcher at %s and rolls into a switch without dropping: it may stop there; let a rail run down from the catcher",
+					c.color(id), id, c.pos(start.X, start.Y))
+				return
+			}
 			limit := MaxFlat
 			if final {
 				limit = MaxFlatEnd
-			}
-			if start.Sym == "G" {
-				limit = MaxFlatCatcher
-				if final && !toSwitch {
-					limit = MaxFlatCatcherEnd
+				if start.Sym == "A" {
+					limit = MaxFlatLaunch
 				}
-				if n > limit {
-					c.add(Warning, "catcher", start.X, start.Y, "%smarble %d comes slowly out of the catcher at %s and rolls on without dropping to %s: it may stop there; let a rail run down from the catcher",
-						c.color(id), id, c.pos(start.X, start.Y), c.pos(last.X, last.Y))
-				}
-				return
 			}
 			if n > limit {
-				c.add(Warning, "flat", start.X, start.Y, "%smarble %d rolls %d positions on height %s from %s to %s without dropping, more than the %d in Ravensburger's plans: it may stop halfway",
+				c.add(Warning, "flat", start.X, start.Y, "%smarble %d rolls %d positions on height %s from %s to %s without dropping, more than %d: it may stop halfway",
 					c.color(id), id, n, perl.FmtNum(start.Z), c.pos(start.X, start.Y), c.pos(last.X, last.Y), limit)
 			}
 		}
@@ -219,8 +222,9 @@ func dirTo(a, b sim.Point) int {
 	return -1
 }
 
-// cannons finds a sharp bend as the first bend after a magnetic cannon: the
-// marble comes so fast that it flies out of the narrow track of a curve.
+// cannons looks at the first bend after a magnetic cannon. The marble comes so
+// fast that it flies out of the narrow track of a curve, and out of the wide
+// one too unless it climbs first.
 func (c *checker) cannons(s *sim.Sim) {
 	for id, p := range s.Paths {
 		if len(p) < 3 || p[0].Sym != "M" {
@@ -241,10 +245,18 @@ func (c *checker) cannons(s *sim.Sim) {
 			if in < 0 || out < 0 || in == out {
 				continue
 			}
-			if turn := (out - in + 6) % 6; turn == 2 || turn == 4 {
-				b := pts[i-1]
+			b := pts[i-1]
+			climb := b.Z - p[0].Z
+			switch turn := (out - in + 6) % 6; {
+			case turn == 2 || turn == 4:
 				c.add(Warning, "cannon", b.X, b.Y, "%smarble %d from the magnetic cannon at %s takes a sharp bend at %s first: it comes too fast and flies out; use the wide track of a curve",
 					c.color(id), id, c.pos(p[0].X, p[0].Y), c.pos(b.X, b.Y))
+			case climb <= 0:
+				c.add(Warning, "cannon", b.X, b.Y, "%smarble %d from the magnetic cannon at %s does not climb before its first bend at %s: it comes too fast and flies out; let a rail run up %s units from the cannon",
+					c.color(id), id, c.pos(p[0].X, p[0].Y), c.pos(b.X, b.Y), perl.FmtNum(MinCannonClimb))
+			case climb < MinCannonClimb:
+				c.add(Hint, "cannon", b.X, b.Y, "%smarble %d from the magnetic cannon at %s climbs only %s units before its first bend at %s, less than the %s in Ravensburger's plans: it may fly out",
+					c.color(id), id, c.pos(p[0].X, p[0].Y), perl.FmtNum(climb), c.pos(b.X, b.Y), perl.FmtNum(MinCannonClimb))
 			}
 			break
 		}

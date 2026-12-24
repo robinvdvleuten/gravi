@@ -1,0 +1,12 @@
+Name Test 4 Cannon
+# the marble from the cannon flew out in 5 of 5 tries
+Level 0
+31 +Ac oRc sc
+43 Mc oSc oSc sc
+55 Cb
+46 Ce
+57 Cb
+48 Ce
+59 Cb
+4a Ce
+5b Zc

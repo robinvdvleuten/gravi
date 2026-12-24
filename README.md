@@ -101,14 +101,13 @@ Besides gravi's own checks of the notation and the marble paths,
   it, but tiles next to each other must be equally high, with a rail where
   the height changes;
 * marbles rolling more than 4 positions on one height (7 on their last
-  stretch) before they drop: longer than in any of Ravensburger's plans, and
-  in a real run they stop halfway;
-* marbles that leave a catcher and do not roll down a rail next: they come out
-  slowly and stop, above all in a switch (a cannon next to the catcher or a
-  short way to the landing is fine);
+  stretch, 5 from the launch pad) before they drop: in a real run they stop
+  halfway;
+* a switch that a marble reaches from a catcher without rolling down a rail
+  first: it comes out too slowly and may stop in the switch;
 * splash sides that send a marble nowhere;
-* a sharp bend as the first bend after a magnetic cannon: the marble comes
-  out so fast that only the wide track of a curve holds it;
+* a first bend after a magnetic cannon that is sharp or not higher than the
+  cannon: the marble comes so fast that it flies out;
 * a board with more empty base plates than plates with tiles: usually a typo
   in a position or a base plate line, which makes pictures and booklets huge;
 * a tile in the last row of an even column: the base plates have only half a
@@ -117,8 +116,10 @@ Besides gravi's own checks of the notation and the marble paths,
 It also gives hints, which `-q` hides. These spots may well work, so try them
 first when you build:
 
-* two tiles in a row that none of Ravensburger's booklet plans combine this
-  way, such as a switch straight into a magnetic cannon;
+* two tiles in a row that neither Ravensburger's booklet plans nor the test
+  runs in `testdata/built` combine this way;
+* a first bend less than 6 units above a magnetic cannon: in Ravensburger's
+  plans the marble climbs at least that much before it;
 * short rails that bridge 5 units: the most they can, and in a real run one
   did not reach.
 
@@ -143,6 +144,8 @@ With `-v` it also shows the assumptions behind these checks.
 ## How it is tested
 
 `testdata/runs` holds the example runs shipped with gravi and a few more;
+`testdata/built` holds small runs that were built to measure how far marbles
+roll, with the results; the checks are calibrated on them.
 `testdata/errors` holds the error cases from gravi's test suite. The files in
 `testdata/golden` were produced by gravi itself, with the scripts in
 `tools/ref` (`setup.sh` clones gravi at the tested commit, `regen.sh`

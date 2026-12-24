@@ -15,9 +15,8 @@ Level 0
 32 2Gc sc
 44 1S-f md
 45 1Mb mb oSb oSb
-# kanonbal: omhoog, ruime bocht, via twee kruisingen naar rechts beneden
-28 2Ce
-39 2Xc
+# kanonbal: eerst flink omhoog, ruime bocht, via een kruising naar rechts beneden
+28 4Ce sc
 3a 2Xc
 4b 2Cf ld
 8b Ca

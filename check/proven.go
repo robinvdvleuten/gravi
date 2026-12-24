@@ -48,9 +48,10 @@ func combos(p []sim.Point, f func(c combo, at sim.Point)) {
 	}
 }
 
-// unproven finds combinations of two tiles that none of Ravensburger's
-// booklet plans in testdata uses. Many of them work, but nobody has shown it: a switch next to a
-// catcher was one, and it stopped the marble (De Grote Tocht).
+// unproven finds combinations of two tiles that neither Ravensburger's booklet
+// plans nor the test runs in testdata/built use. Many of them work, but nobody
+// has shown it: a switch next to a catcher was one, and it stopped the marble
+// (De Grote Tocht).
 func (c *checker) unproven(s *sim.Sim) {
 	type spot struct {
 		combo
@@ -64,19 +65,22 @@ func (c *checker) unproven(s *sim.Sim) {
 				return
 			}
 			seen[sp] = true
-			c.add(Hint, "unproven", at.X, at.Y, "%s %s %s at %s: not in the booklet plans of Ravensburger; try this spot first when you build",
+			c.add(Hint, "unproven", at.X, at.Y, "%s %s %s at %s: not in the booklet plans of Ravensburger and not tested yet; try this spot first when you build",
 				catalog.Label(k.from), howName[k.how], catalog.Label(k.to), c.pos(at.X, at.Y))
 		})
 	}
 }
 
 // proven holds the combinations in Ravensburger's construction plan booklets
-// (testdata/runs/t_*_*); TestProven prints the list when it is out of date.
+// (testdata/runs/t_*_*) and in the test runs that were built
+// (testdata/built); TestProven prints the list when it is out of date.
 var proven = map[combo]bool{
 	{"A", "beside", "C"}: true,
 	{"A", "beside", "D"}: true,
 	{"A", "down", "C"}:   true,
 	{"A", "down", "D"}:   true,
+	{"A", "down", "M"}:   true,
+	{"A", "down", "S"}:   true,
 	{"A", "down", "X"}:   true,
 	{"A", "level", "D"}:  true,
 	{"C", "beside", "C"}: true,
@@ -104,6 +108,7 @@ var proven = map[combo]bool{
 	{"C", "up", "C"}:     true,
 	{"D", "falls", "G"}:  true,
 	{"D", "falls", "P"}:  true,
+	{"G", "beside", "C"}: true,
 	{"G", "down", "C"}:   true,
 	{"G", "down", "S"}:   true,
 	{"G", "down", "W"}:   true,
@@ -114,16 +119,21 @@ var proven = map[combo]bool{
 	{"P", "down", "X"}:   true,
 	{"P", "down", "Y"}:   true,
 	{"S", "beside", "C"}: true,
+	{"S", "beside", "M"}: true,
 	{"S", "beside", "W"}: true,
 	{"S", "beside", "X"}: true,
 	{"S", "beside", "Z"}: true,
 	{"S", "down", "C"}:   true,
+	{"S", "level", "C"}:  true,
 	{"S", "up", "C"}:     true,
 	{"V", "falls", "G"}:  true,
 	{"W", "beside", "C"}: true,
 	{"W", "beside", "Z"}: true,
 	{"W", "down", "S"}:   true,
 	{"X", "beside", "C"}: true,
+	{"X", "beside", "V"}: true,
+	{"X", "beside", "W"}: true,
+	{"X", "beside", "X"}: true,
 	{"X", "beside", "Z"}: true,
 	{"X", "down", "C"}:   true,
 	{"X", "down", "Z"}:   true,

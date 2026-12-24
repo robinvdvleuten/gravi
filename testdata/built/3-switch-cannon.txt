@@ -1,0 +1,8 @@
+Name Test 3 Switch into cannon
+# the cannon fired in 5 of 5 tries; where its marble went was not noted
+Level 0
+31 +Ac oRc sc
+43 S-f
+34 Mb oSb oSb sb
+26 Ce
+37 Zc

@@ -1,0 +1,12 @@
+Name Test 2 Switch and rails
+# curves passed after the switch in 10 tries: always all 3, on both sides
+Level 0
+11 +Ac oRc sc
+23 S-f sb sd
+15 Ce
+16 Cb
+17 Ce
+43 Cc
+44 Cb
+45 Ce
+46 Zc

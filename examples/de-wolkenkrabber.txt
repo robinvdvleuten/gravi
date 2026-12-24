@@ -4,18 +4,18 @@ Author Claude voor Robin
 Source alleen GraviTrax Starter Set
 Level 0
 37 3  # pijler verdieping 1
-62 +Cd sd
-63 +Ce
+52 3+Ce  # de kanonbal gaat eerst flink omhoog
+61 3+Cd md
 65 3  # pijler verdieping 1
 69 3  # pijler verdieping 1
 68 1Ge se  # vanger, met een korte rail omlaag de wissel in
-75 +Mf sf oSf oSf
+75 +Mf mf oSf oSf
 76 +S-b sd
-82 Cf
-83 Ce
-84 Cb
-85 Cc
-95 Cc
+91 Cc
+92 Cb
+93 Ce
+94 Cb
+95 Ce
 96 Za
 Level 1
 57 ^
